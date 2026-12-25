@@ -8,13 +8,10 @@ import styles from "./SiteNav.module.css";
 
 const LOGO_URL = "https://media.beinthegno.com/branding/main-logo.png";
 
-/* Fallback when the catalog is empty / unreachable — the original
-   hard-coded four so the nav is never blank. */
+/* Fallback when the catalog is empty / unreachable, so the nav is never
+   blank. Only sections that have products belong here. */
 const FALLBACK_LINKS: Array<{ slug: string; navLabel: string }> = [
-  { slug: "copper", navLabel: "copper" },
   { slug: "apparel", navLabel: "apparel" },
-  { slug: "orgone", navLabel: "orgone" },
-  { slug: "anti-emf", navLabel: "anti-emf" },
   { slug: "innerwork", navLabel: "Innerwork" },
 ];
 
