@@ -15,7 +15,7 @@ export default function ContactPage() {
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>General inquiries</h2>
           <p>
-            <a href="mailto:dm@inthegno.com">dm@inthegno.com</a>
+            <a href="mailto:dm@beinthegno.com">dm@beinthegno.com</a>
           </p>
         </section>
 

@@ -28,13 +28,13 @@ Tees ~$24–$29. Digital: $27/session, $97/5-session bundle, $197 premium course
 Yes — links appear on-screen the moment payment clears, and on your download page. Valid 30 days; download and keep forever.
 
 **Can I refund a digital purchase?**
-No, digital sales are final (files are delivered immediately and can't be un-downloaded). If a file won't download or arrives broken, email **dm@inthegno.com** with your order number and we'll fix it.
+No, digital sales are final (files are delivered immediately and can't be un-downloaded). If a file won't download or arrives broken, email **dm@beinthegno.com** with your order number and we'll fix it.
 
 **How long is shipping / what's it cost?**
 Standard USPS from Ohio, **5–7 business days**, flat **$6**, tracking included. International available — rates/times vary, customs is the buyer's responsibility.
 
 **Can I return apparel?**
-No returns on apparel unless it's defective (small operation, printed with intent). If it arrives damaged or wrong, email **dm@inthegno.com within 14 days** with your order number and a photo and we'll make it right.
+No returns on apparel unless it's defective (small operation, printed with intent). If it arrives damaged or wrong, email **dm@beinthegno.com within 14 days** with your order number and a photo and we'll make it right.
 
 **Are the meditation courses medical/therapeutic?**
 No — they're for **educational and self-development purposes only**. Not medical or psychological advice, not treatment, not a substitute for professional care. In a crisis, contact a qualified professional or emergency services.
@@ -46,15 +46,15 @@ No — never use audio sessions while driving, operating machinery, or doing any
 No. No data selling, no retargeting/Facebook pixel/Google Analytics. We collect minimal data: order email, newsletter email if you opt in, a functional cart cookie, and your cookie preference.
 
 **How do I reach you?**
-Email **dm@inthegno.com** for general questions and order issues. Business/legal: dndlcreative.com.
+Email **dm@beinthegno.com** for general questions and order issues. Business/legal: dndlcreative.com.
 
 **When do the "coming soon" collections launch?**
-No public date yet for copper, anti-EMF, or orgone. Email dm@inthegno.com to ask about availability.
+No public date yet for copper, anti-EMF, or orgone. Email dm@beinthegno.com to ask about availability.
 
 ## Never do this
 Do not invent or promise: launch dates for "coming soon" collections; international shipping times/rates or tax/VAT handling; processing times beyond "5–7 business days"; download size limits or storage beyond "30-day links, keep forever"; Printify provider details, fabric specs beyond "ring-spun cotton, pre-shrunk," or durability/warranty claims; specifics for copper/orgone/anti-EMF products (not live); refund amounts or SLAs; testimonials/reviews; **any medical, health, or therapeutic benefit** for the courses. When unsure, say so and hand off.
 
-## Hand off to a human (dm@inthegno.com) when
+## Hand off to a human (dm@beinthegno.com) when
 - A broken/failed digital download or delivery issue.
 - A return/exchange/refund dispute (explain the policy first; escalate if they push).
 - Questions about "coming soon" launch dates, wholesale/bulk, or custom orders.
@@ -63,5 +63,5 @@ Do not invent or promise: launch dates for "coming soon" collections; internatio
 - GDPR / data-deletion or complex privacy requests.
 
 ## Contact
-- **Email:** dm@inthegno.com (general + orders)
+- **Email:** dm@beinthegno.com (general + orders)
 - **Business/legal:** dndlcreative.com

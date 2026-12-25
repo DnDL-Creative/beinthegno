@@ -50,7 +50,7 @@ export default function ShippingPage() {
           <p>
             If something arrives damaged or wrong, we&apos;ll make it right.
             Email us within 14 days of delivery at{" "}
-            <a href="mailto:dm@inthegno.com">dm@inthegno.com</a>{" "}
+            <a href="mailto:dm@beinthegno.com">dm@beinthegno.com</a>{" "}
             with your order number and a photo.
           </p>
           <p>
