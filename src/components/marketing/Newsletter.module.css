@@ -36,6 +36,7 @@
   color: var(--tagline-color);
   line-height: 1.5;
   max-width: 34ch;
+  text-wrap: balance;
 }
 
 .form {

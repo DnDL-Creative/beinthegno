@@ -586,7 +586,7 @@ export function ProductForm({
           <div className={form.row}>
             <div className={form.field}>
               <label className={form.label} htmlFor="p-badge">
-                badge
+                badge (&quot;coming soon&quot; also blocks buying)
               </label>
               <input
                 id="p-badge"

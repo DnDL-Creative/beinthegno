@@ -208,12 +208,12 @@
   --tagline-color:            var(--color-tarnished-brass);
 
   /* ── FOOTER ──────────────────────────────────────────────────── */
-  --footer-font-size:         0.65rem;
+  --footer-font-size:         0.75rem;
   --footer-font-weight:       300;
   --footer-letter-spacing:    0.04em;
   --footer-color:             var(--color-tarnished-brass);
   --footer-color-hover:       var(--color-oxidized-copper);
-  --footer-copy-opacity:      0.5;
+  --footer-copy-opacity:      0.85;
 
   /* ── COOKIE CONSENT ──────────────────────────────────────────── */
   --cookie-max-width:         640px;

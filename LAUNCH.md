@@ -57,14 +57,15 @@ blank simply stays dormant — the site runs fine, those features just show
 # dashboard.stripe.com → Developers → API keys (use the secret key)
 STRIPE_SECRET_KEY=
 # Developers → Webhooks → add endpoint
-#   https://beinthegno.com/api/webhooks/stripe  (event: checkout.session.completed)
+#   https://www.beinthegno.com/api/webhooks/stripe  (event: checkout.session.completed)
+#   Keep the www: without it the address redirects, and Stripe counts that
+#   as a failed delivery. Payload format: Snapshot (the code can't read Thin).
 STRIPE_WEBHOOK_SECRET=
 
-# ── RESEND (newsletter — free tier 3k emails/mo) ──
-# resend.com → API Keys
-RESEND_API_KEY=
-# resend.com → Audiences → create one → copy its ID (optional but recommended)
-RESEND_AUDIENCE_ID=
+# ── BREVO (newsletter) ──
+# the API key, then the number of the list new signups should join
+BREVO_API_KEY=
+BREVO_LIST_ID=
 
 # ── PRINTIFY (apparel print-on-demand — OPTIONAL) ──
 # Physical orders work without this: Stripe collects payment + shipping
@@ -90,7 +91,9 @@ Variables**, then redeploy.
 1. Create a free Stripe account, grab the secret key (§2). No monthly fee.
 2. Add the webhook endpoint (§2). (Dev works without it — the success page
    self-confirms the payment — but production should have the webhook.)
-3. Once `STRIPE_SECRET_KEY` is set, every active product becomes buyable:
+3. Once `STRIPE_SECRET_KEY` is set, every active product becomes buyable,
+   except anything whose badge says "coming soon". Checkout refuses those, so
+   clear the badge in `/admin/products` to put one on sale:
    - **Digital** (courses/scripts): in `/admin/products` → **Files** →
      upload the audio (mp3/m4a) as a "paid deliverable" + the companion text;
      optionally a 30-sec "free preview". A digital product needs ≥1 file to
@@ -123,11 +126,10 @@ the API key can't create buckets, only you can), then uncomment
 `R2_PRIVATE_BUCKET=inthegno-private` in `.env.local`. Zero code change; new
 uploads route there automatically.
 
-### Resend (newsletter)
-1. Add your sending domain in Resend and verify DNS, or use their test domain
-   to start. Grab the API key + (optionally) create an Audience for the ID.
-2. Signups already save to Supabase (`itg_subscribers`) even before this key
-   exists — the key just enables Resend audience sync + sending.
+### Brevo (newsletter)
+1. Add the API key and the list number (§2).
+2. Signups already save to Supabase (`itg_subscribers`) even before the key
+   exists. The key just adds them to the Brevo list too.
 
 ---
 
@@ -153,6 +155,6 @@ collection**. Publishing it adds the nav link and its landing page — zero code
 - One Stripe cart + checkout for everything — digital + physical (dormant until keys).
 - Digital delivery → tokenized 30-day download links; physical → Printify (manual until its key).
 - R2 file storage/delivery (live now — uploads work the moment you log in).
-- Newsletter signup (saves to DB now; sends once Resend key added).
+- Newsletter signup (saves to DB now; joins the Brevo list once its key is added).
 - Cookie consent, privacy/terms/shipping (incl. wellness disclaimer for
   meditations), robots.txt, sitemap.xml, branded 404.

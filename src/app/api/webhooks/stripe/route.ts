@@ -8,7 +8,10 @@ export const runtime = "nodejs";
 /**
  * Stripe Webhook — authoritative fulfillment for digital orders.
  * Configure in Stripe Dashboard → Developers → Webhooks:
- *   endpoint  https://beinthegno.com/api/webhooks/stripe
+ *   endpoint  https://www.beinthegno.com/api/webhooks/stripe
+ *             (keep the www: without it the address redirects, and Stripe
+ *             counts a redirect as a failed delivery)
+ *   payload   Snapshot (constructEvent can't read Thin)
  *   events    checkout.session.completed
  * and set STRIPE_WEBHOOK_SECRET.
  */

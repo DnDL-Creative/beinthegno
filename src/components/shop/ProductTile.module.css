@@ -1,0 +1,120 @@
+/* ═══════════════════════════════════════════════════════════════════
+   ProductTile — picture over words, three across, two on a phone.
+   All tokens from globals.css.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: inherit;
+  text-decoration: none;
+}
+
+.tile:hover {
+  text-decoration: none;
+}
+
+.imageWrap {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: var(--radius-md);
+}
+
+/* in close, so the words on the shirt can be read at this size */
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+  transform: scale(1.32);
+  transform-origin: 50% 36%;
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+.tile:hover .image {
+  transform: scale(1.18);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: var(--space-1);
+}
+
+.title {
+  font-family: var(--title-font);
+  font-size: var(--text-lg);
+  font-weight: 300;
+  line-height: 1.3;
+  letter-spacing: var(--title-tracking);
+  color: var(--title-color);
+  text-wrap: balance;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.tile:hover .title {
+  color: var(--pipe-color);
+}
+
+.subtitle {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--foreground);
+  text-wrap: balance;
+}
+
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-1);
+  font-family: var(--font-body);
+}
+
+.amount {
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--color-copper-dark);
+}
+
+.compareAt {
+  font-size: var(--text-sm);
+  color: var(--foreground);
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.badge {
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  color: var(--color-copper-dark);
+}
+
+/* Three across with one left over: the last piece lies along the bottom
+   of the shelf instead of standing by itself. */
+@media (min-width: 769px) {
+  .tile:last-child:nth-child(3n + 1) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+    align-items: center;
+  }
+
+  .tile:last-child:nth-child(3n + 1) .text {
+    grid-column: span 2;
+  }
+
+  .tile:last-child:nth-child(3n + 1) .price {
+    margin-top: 0;
+  }
+}

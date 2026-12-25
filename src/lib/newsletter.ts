@@ -1,25 +1,18 @@
 /* ═══════════════════════════════════════════════════════════════════
-   Newsletter — Resend audience + Supabase mirror. Server-side only.
+   Newsletter — Brevo list + Supabase mirror. Server-side only.
    We keep our own copy of every subscriber in itg_subscribers (so the
-   list survives a provider swap) and best-effort sync to a Resend
-   audience for sending. Resend is optional: with no key, signups still
+   list survives a provider swap, as it did when Resend went on
+   2026-11-17) and best-effort sync to a Brevo list for sending. Brevo is
+   optional: with no BREVO_API_KEY or BREVO_LIST_ID, signups still
    persist to Supabase and the form works.
    ═══════════════════════════════════════════════════════════════════ */
 
-import { Resend } from "resend";
+import { addContact, emailConfigured } from "./brevo";
 import { createSupabaseAdminClient } from "./supabase-admin";
 
-let _resend: Resend | null = null;
-
-export function isResendConfigured(): boolean {
-  return Boolean(process.env.RESEND_API_KEY);
-}
-
-function getResend(): Resend {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) throw new Error("[intheGno] Missing RESEND_API_KEY");
-  if (!_resend) _resend = new Resend(key);
-  return _resend;
+/** True when signups also reach the Brevo list. */
+export function isNewsletterConfigured(): boolean {
+  return emailConfigured() && Boolean(process.env.BREVO_LIST_ID);
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -36,7 +29,7 @@ export type SubscribeResult =
 /**
  * Subscribe an email. Idempotent: re-subscribing an existing address
  * succeeds (and re-activates an unsubscribed one). Stores in Supabase
- * first; Resend sync is best-effort and never fails the signup.
+ * first; Brevo sync is best-effort and never fails the signup.
  */
 export async function subscribe(
   rawEmail: string,
@@ -55,19 +48,14 @@ export async function subscribe(
 
   const alreadySubscribed = existing?.status === "subscribed";
 
-  // Best-effort Resend audience sync.
-  let resendContactId = "";
-  if (isResendConfigured() && process.env.RESEND_AUDIENCE_ID) {
-    try {
-      const res = await getResend().contacts.create({
-        email,
-        audienceId: process.env.RESEND_AUDIENCE_ID,
-        unsubscribed: false,
-      });
-      resendContactId = res.data?.id ?? "";
-    } catch (e) {
-      console.warn("[intheGno] Resend contact sync failed (non-fatal):", e);
-    }
+  // Best-effort Brevo list sync. The resend_contact_id column keeps its
+  // old name and now holds the Brevo contact id (Brevo returns one only
+  // for a brand-new contact).
+  let contactId = "";
+  if (isNewsletterConfigured()) {
+    const { data, error } = await addContact(email, Number(process.env.BREVO_LIST_ID));
+    if (error) console.warn("[intheGno] Brevo contact sync failed (non-fatal):", error.message);
+    else contactId = data?.id ?? "";
   }
 
   if (existing) {
@@ -75,7 +63,7 @@ export async function subscribe(
       .from("itg_subscribers")
       .update({
         status: "subscribed",
-        ...(resendContactId ? { resend_contact_id: resendContactId } : {}),
+        ...(contactId ? { resend_contact_id: contactId } : {}),
       })
       .eq("id", existing.id);
     if (error) {
@@ -89,7 +77,7 @@ export async function subscribe(
     email,
     source,
     status: "subscribed",
-    resend_contact_id: resendContactId,
+    resend_contact_id: contactId,
   });
   if (error) {
     // Unique-violation race → treat as success.

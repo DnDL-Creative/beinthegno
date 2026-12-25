@@ -9,18 +9,21 @@ export default function HomePage() {
   return (
     <main className={styles.main}>
       <div className={styles.content}>
-        <Image
-          src={LOGO_URL}
-          alt="intheGno"
-          width={400}
-          height={130}
-          className={styles.heroLogo}
-          priority
-        />
+        <h1 className={styles.heroHeading}>
+          <Image
+            src={LOGO_URL}
+            alt="intheGno"
+            width={400}
+            height={130}
+            className={styles.heroLogo}
+            priority
+          />
+        </h1>
 
         <p className={styles.tagline}>Stay Grounded</p>
 
         <div className={styles.actions}>
+          <PipeButton href="/apparel">apparel</PipeButton>
           <PipeButton href="/about">about</PipeButton>
           <PipeButton href="/blog">observations</PipeButton>
         </div>

@@ -4,6 +4,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import type { ItgCollectionRow } from "@/types/database";
 import { cn } from "@/utils/cn";
 import styles from "../admin-table.module.css";
+import { requireAdminPage } from "@/lib/auth";
 
 /* ═══════════════════════════════════════════════════════════════════
    Collections — list view (all collections, incl. unpublished).
@@ -49,6 +50,7 @@ async function loadCollections(): Promise<Row[]> {
 }
 
 export default async function AdminCollectionsPage() {
+  await requireAdminPage(); // every admin page checks for itself (see src/lib/auth.ts)
   const collections = await loadCollections();
 
   return (

@@ -5,15 +5,15 @@ import { rateLimit, clientIp } from "@/lib/rate-limit";
 export const runtime = "nodejs";
 
 // Unauthenticated + writes to the DB with the service-role client + can
-// trigger a Resend call, so it needs a throttle. Signing up is a
+// trigger a Brevo call, so it needs a throttle. Signing up is a
 // once-in-a-while action; 5 per 10 min per IP is generous for humans.
 const LIMIT = 5;
 const WINDOW_MS = 10 * 60 * 1000;
 
 /**
  * Newsletter signup. POST { email, source? } → { ok, message }.
- * Always persists to Supabase (itg_subscribers); Resend sync is
- * best-effort, so the form works even before RESEND_API_KEY is set.
+ * Always persists to Supabase (itg_subscribers); Brevo sync is
+ * best-effort, so the form works even before BREVO_API_KEY is set.
  */
 export async function POST(request: Request) {
   const gate = rateLimit(`newsletter:${clientIp(request)}`, LIMIT, WINDOW_MS);

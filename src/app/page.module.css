@@ -88,6 +88,11 @@
   padding-bottom: var(--space-32);
 }
 
+.heroHeading {
+  margin: 0;
+  line-height: 0;
+}
+
 .heroLogo {
   width: auto;
   height: clamp(50px, 6.5vw, 87px);
@@ -215,6 +220,6 @@
 
   .footerCopy {
     text-align: center;
-    font-size: 0.55rem;
+    font-size: 0.6875rem;
   }
 }

@@ -12,8 +12,11 @@ import styles from "./FreeSessionCapture.module.css";
    subscribers are distinguishable from footer signups.
 
    TODO (owner): attach the actual free-session audio file and send it
-   on subscribe. The capture is live now; delivery is not wired yet.
+   on subscribe. The capture is live now; delivery is not wired yet, so
+   until SESSION_READY is true the box says the session is still coming.
    ═══════════════════════════════════════════════════════════════════ */
+
+const SESSION_READY = false;
 
 export function FreeSessionCapture({ handle }: { handle: string }) {
   const [email, setEmail] = useState("");
@@ -47,9 +50,13 @@ export function FreeSessionCapture({ handle }: { handle: string }) {
   return (
     <PipeFrame className={styles.frame}>
       <div className={styles.inner}>
-        <p className={styles.heading}>get a free session</p>
+        <p className={styles.heading}>
+          {SESSION_READY ? "get a free session" : "a free session is coming"}
+        </p>
         <p className={styles.blurb}>
-          One guided session, free. No charge, no pitch.
+          {SESSION_READY
+            ? "One guided session, free. No charge, no pitch."
+            : "One guided session, free, as soon as it's recorded. No charge, no pitch."}
         </p>
 
         {state === "done" ? (
@@ -74,7 +81,7 @@ export function FreeSessionCapture({ handle }: { handle: string }) {
               className={styles.button}
               disabled={state === "loading"}
             >
-              {state === "loading" ? "sending..." : "send it"}
+              {state === "loading" ? "sending..." : SESSION_READY ? "send it" : "save me one"}
             </button>
           </form>
         )}

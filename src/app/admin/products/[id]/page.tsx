@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import type { ItgProductRow, ItgProductAssetRow, ItgCollectionRow } from "@/types/database";
 import { ProductForm } from "../ProductForm";
+import { requireAdminPage } from "@/lib/auth";
 
 /* ═══════════════════════════════════════════════════════════════════
    Edit Product — fetches the product row, its assets, and all
@@ -21,6 +22,7 @@ export default async function EditProductPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdminPage(); // every admin page checks for itself (see src/lib/auth.ts)
   const { id } = await params;
   const db = createSupabaseAdminClient();
 

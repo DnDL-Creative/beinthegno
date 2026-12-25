@@ -73,6 +73,19 @@
   gap: var(--space-12);
 }
 
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-10) var(--space-6);
+}
+
+@media (max-width: 768px) {
+  .shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8) var(--space-4);
+  }
+}
+
 /* ── DESKTOP HERO — centered, larger, breathing room ─────────────── */
 
 @media (min-width: 769px) {

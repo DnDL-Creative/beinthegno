@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import parse from "html-react-parser";
 import { getProductByHandle, getPurchasability, slugMatches } from "@/lib/catalog";
-import { ProductPurchase, MadeToOrder, FreeSessionCapture } from "@/components/shop";
+import { ProductPurchase, MadeToOrder, FreeSessionCapture, TitlePlate } from "@/components/shop";
 import { PipeFrame } from "@/components/ui/PipeFrame/PipeFrame";
 import { formatPrice } from "@/utils/formatPrice";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/constants";
@@ -28,9 +28,19 @@ export async function generateMetadata({
   const product = await getProductByHandle(handle);
   if (!product) return { title: "Not Found" };
 
+  const title = product.seoTitle || product.title;
+  const description = product.seoDescription || product.subtitle || undefined;
+  const picture = product.images[0];
   return {
-    title: product.seoTitle || product.title,
-    description: product.seoDescription || product.subtitle || undefined,
+    title,
+    description,
+    // a shared link shows the product itself; without one, the site's card
+    ...(picture
+      ? {
+          openGraph: { title, description, images: [{ url: picture.url, alt: picture.alt || product.title }] },
+          twitter: { card: "summary_large_image", title, description, images: [picture.url] },
+        }
+      : {}),
   };
 }
 
@@ -78,9 +88,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                 priority
               />
             ) : (
-              <div className={styles.imagePlaceholder}>
-                <span>Image Coming Soon</span>
-              </div>
+              <TitlePlate product={product} />
             )}
           </div>
 
@@ -192,7 +200,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           {isInnerwork && (
             <>
               <p className={styles.credit}>
-                An intheGno Innerwork Publication &middot; Audiobook produced by CineSonic
+                An intheGno Innerwork Publication &middot; Audiobook produced by Segesta
                 Productions
               </p>
               <p className={styles.disclaimer}>

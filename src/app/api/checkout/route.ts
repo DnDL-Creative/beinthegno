@@ -130,7 +130,9 @@ export async function POST() {
           ...(Object.keys(l.options).length
             ? { description: optionsLabel(l.options) }
             : {}),
-          ...(l.image ? { images: [l.image] } : {}),
+          // Stripe turns down the whole checkout if a picture isn't a full web
+          // address, and pictures kept in /public start with a slash.
+          ...(l.image ? { images: [new URL(l.image, siteUrl()).toString()] } : {}),
         },
       },
     })

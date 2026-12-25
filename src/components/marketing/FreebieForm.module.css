@@ -1,0 +1,116 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.input {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  padding: 0.75rem 1rem;
+  color: var(--foreground);
+  background: var(--surface-elevated, hsl(40, 35%, 97%));
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  width: 100%;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--color-copper);
+  outline-offset: 1px;
+}
+
+.button {
+  font-family: var(--font-headline, var(--font-body));
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
+  padding: 0.8rem 1.2rem;
+  color: var(--color-vellum, #f4f0e8);
+  background: var(--color-copper);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--color-copper-dark);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--color-ember, hsl(5, 65%, 50%));
+  margin: 0;
+}
+
+.fineprint {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  color: var(--foreground);
+  opacity: 0.55;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ── SUCCESS STATE ───────────────────────────────────────────────── */
+
+.success {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.successHead {
+  font-family: var(--font-headline, var(--title-font));
+  font-weight: 600;
+  font-size: var(--text-xl);
+  color: var(--title-color);
+  margin: 0;
+}
+
+.successBody {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--foreground);
+  opacity: 0.8;
+  margin: 0 0 var(--space-2);
+}
+
+.downloadBtn {
+  font-family: var(--font-headline, var(--font-body));
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
+  padding: 0.8rem 1.2rem;
+  color: var(--color-vellum, #f4f0e8);
+  background: var(--color-copper);
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.downloadBtn:hover {
+  background: var(--color-copper-dark);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

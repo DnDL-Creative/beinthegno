@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getCollections, getCollectionWithProducts, slugMatches } from "@/lib/catalog";
-import { ProductCard, MadeToOrder, TrilogyGrid } from "@/components/shop";
+import { ProductCard, ProductTile, MadeToOrder, TrilogyGrid } from "@/components/shop";
 import { PipeFrame } from "@/components/ui/PipeFrame/PipeFrame";
 import comingSoon from "../coming-soon.module.css";
 import styles from "./page.module.css";
@@ -65,6 +65,8 @@ export default async function CollectionPage({ params }: { params: Params }) {
     );
   }
 
+  const lead = products.find((p) => p.featured) ?? products[0];
+
   /* ── HAS PRODUCTS → grid ────────────────────────────────────── */
   return (
     <main className={styles.main}>
@@ -84,9 +86,19 @@ export default async function CollectionPage({ params }: { params: Params }) {
         <TrilogyGrid products={products} />
       ) : (
         <div className={styles.grid}>
-          {products.map((product) => (
+          {(products.length > 3 ? [lead] : products).map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
+          {/* more than three: the featured one leads, the rest go on a shelf */}
+          {products.length > 3 && (
+            <div className={styles.shelf}>
+              {products
+                .filter((product) => product.id !== lead.id)
+                .map((product) => (
+                  <ProductTile key={product.id} product={product} />
+                ))}
+            </div>
+          )}
         </div>
       )}
     </main>

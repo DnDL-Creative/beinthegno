@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import type { ItgCollectionRow } from "@/types/database";
 import { ProductForm } from "../ProductForm";
+import { requireAdminPage } from "@/lib/auth";
 
 /* ═══════════════════════════════════════════════════════════════════
    New Product — thin shell. Loads all collections for the picker and
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default async function NewProductPage() {
+  await requireAdminPage(); // every admin page checks for itself (see src/lib/auth.ts)
   const db = createSupabaseAdminClient();
   const { data } = await db
     .from("itg_collections")

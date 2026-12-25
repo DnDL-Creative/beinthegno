@@ -269,7 +269,7 @@ idempotency, design-token compliance.
    just the `insert into itg_admins…` block.
 2. **Stripe** (digital sales): create account → Developers → API keys →
    uncomment + fill `STRIPE_SECRET_KEY` in `.env.local` + Vercel. Add
-   webhook endpoint `https://beinthegno.com/api/webhooks/stripe`
+   webhook endpoint `https://www.beinthegno.com/api/webhooks/stripe`
    (event `checkout.session.completed`) → `STRIPE_WEBHOOK_SECRET`.
    (Success page also self-fulfills, so dev works without the webhook.)
 3. **Shopify** (when ready, minimal spend): cheapest plan with Storefront

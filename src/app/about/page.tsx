@@ -12,6 +12,9 @@ export default function AboutPage() {
     <main className={styles.main}>
       {/* Content */}
       <div className={styles.content}>
+        <h1 className={styles.title}>
+          About inthe<span className={styles.accent}>Gno</span>
+        </h1>
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>What is this</h2>
           <p>

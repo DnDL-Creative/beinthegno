@@ -1,0 +1,86 @@
+.main {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: clamp(3rem, 6vw, 5.5rem) var(--space-5) var(--space-16);
+}
+
+.header {
+  text-align: center;
+  margin-bottom: var(--space-10);
+}
+
+.kicker {
+  font-family: var(--font-headline, var(--font-body));
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: lowercase;
+  color: var(--color-copper-dark);
+  margin: 0 0 var(--space-2);
+}
+
+.title {
+  font-family: var(--font-headline, var(--title-font));
+  font-weight: 600;
+  font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3rem);
+  letter-spacing: -0.015em;
+  color: var(--title-color);
+  line-height: 1.08;
+  margin: 0 0 var(--space-3);
+}
+
+.tagline {
+  font-family: var(--font-reading, var(--font-body));
+  font-size: var(--text-lg);
+  font-style: italic;
+  color: var(--foreground);
+  opacity: 0.82;
+  max-width: 44ch;
+  margin: 0 auto;
+  line-height: 1.45;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: var(--space-8);
+  align-items: start;
+}
+
+.pitch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pitch p {
+  font-family: var(--font-reading, var(--font-body));
+  font-size: var(--text-blog-body, 1.0625rem);
+  color: var(--foreground);
+  line-height: 1.72;
+  margin: 0;
+}
+
+.reward {
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.formFrame {
+  position: sticky;
+  top: var(--space-6);
+}
+
+.formInner {
+  padding: var(--space-6) var(--space-5);
+}
+
+@media (max-width: 780px) {
+  .body {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+  .formFrame {
+    position: static;
+  }
+}

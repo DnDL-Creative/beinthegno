@@ -6,7 +6,7 @@
    counters, so a determined attacker hitting many cold instances gets
    more than `limit`. It still removes the trivial single-client flood
    (one script hammering /api/newsletter to pollute itg_subscribers and
-   burn Resend quota), which is the realistic threat for a small store.
+   burn the Brevo send quota), which is the realistic threat for a small store.
 
    Upgrade path if abuse ever shows up: swap the Map for Upstash Redis
    or a Supabase table — the call signature stays the same.

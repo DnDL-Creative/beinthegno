@@ -36,6 +36,7 @@
   letter-spacing: var(--footer-letter-spacing);
   text-transform: lowercase;
   color: var(--footer-color);
+  padding: var(--space-2) 0;
   text-decoration: none;
   transition: color var(--duration-fast) var(--ease-out);
 }
@@ -92,13 +93,25 @@
     padding: var(--space-6) var(--space-3);
   }
 
+  /* two by two, so no link is ever left on a line by itself */
   .footerLinks {
-    gap: var(--space-2);
-    row-gap: var(--space-2);
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-items: center;
+    gap: 0 var(--space-8);
+  }
+
+  .footerLinks a {
+    padding: var(--space-3) 0;
+  }
+
+  .footerLinks .pipeSep {
+    display: none;
   }
 
   .footerCopy {
     text-align: center;
-    font-size: 0.55rem;
+    text-wrap: balance;
+    font-size: 0.6875rem;
   }
 }

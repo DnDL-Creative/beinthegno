@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<!--
+  ═══════════════════════════════════════════════════════════════════════
+  THE NPCisms WORKSHEET — editable skeleton (fill in, then export to PDF)
+  ═══════════════════════════════════════════════════════════════════════
+
+  HOW TO USE THIS FILE (Daniel):
+  1. Fill in every [FILL IN ...] slot below. Ten entries are stubbed; #1
+     and #2 are worked examples so you can see the pattern — rewrite them
+     in your voice or keep them. Add/remove <article class="npcism"> blocks
+     freely; they auto-number via CSS counters.
+  2. Open this file in Chrome → Print (Cmd+P) → "Save as PDF".
+     Margins: Default. Background graphics: ON (so the copper accents print).
+  3. Save it as  npcisms-worksheet.pdf.
+  4. Upload to R2 public bucket at key:  free/npcisms-worksheet.pdf
+     (so it serves at https://media.beinthegno.com/free/npcisms-worksheet.pdf
+     — the exact URL the site hands out. See src/lib/freebies.ts.)
+
+  Each entry has four parts:
+    • THE NPCISM   — the programmed phrase, verbatim.
+    • THE PROGRAM  — what it's actually doing / why it gets repeated.
+    • THE COUNTER  — the move to break the script and think for yourself.
+    • YOUR TURN    — blank lines for the reader (it's a worksheet).
+  ═══════════════════════════════════════════════════════════════════════
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>The NPCisms Worksheet — intheGno</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400&display=swap');
+
+  :root {
+    --copper: #B87333;
+    --copper-dark: hsl(22, 70%, 35%);
+    --vellum: hsl(40, 30%, 94%);
+    --surface: hsl(40, 35%, 97%);
+    --ink: #1C1C1C;
+    --earth: hsl(20, 25%, 30%);
+    --tarnish: #8A7D6B;
+    --line: rgba(184, 115, 51, 0.28);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--vellum);
+    color: var(--earth);
+    font-family: 'Newsreader', Georgia, serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 56px 48px 72px;
+  }
+
+  /* ── COVER ─────────────────────────────────────────────── */
+  .cover {
+    text-align: center;
+    padding-bottom: 40px;
+    margin-bottom: 40px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: lowercase;
+    color: var(--copper);
+    margin: 0 0 18px;
+  }
+  .brand b { color: var(--ink); font-weight: 600; }
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 34px;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1.08;
+    margin: 0 0 14px;
+  }
+  .sub {
+    font-style: italic;
+    font-size: 17px;
+    color: var(--tarnish);
+    max-width: 44ch;
+    margin: 0 auto;
+  }
+
+  .intro {
+    font-size: 16px;
+    margin: 0 0 40px;
+  }
+  .intro b { color: var(--ink); }
+
+  /* ── NPCISM ENTRIES ────────────────────────────────────── */
+  .list { counter-reset: npc; }
+
+  .npcism {
+    counter-increment: npc;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 26px 28px;
+    margin: 0 0 24px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .npcism .phrase {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    line-height: 1.25;
+    margin: 0 0 16px;
+    padding-left: 46px;
+    position: relative;
+    min-height: 34px;
+  }
+  .npcism .phrase::before {
+    content: counter(npc, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: -2px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--copper);
+    border: 1.5px solid var(--copper);
+    border-radius: 6px;
+    padding: 4px 7px;
+    line-height: 1;
+  }
+
+  .field { margin: 0 0 12px; }
+  .field:last-child { margin-bottom: 0; }
+  .label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--copper-dark);
+    margin: 0 0 3px;
+  }
+  .val { font-size: 15px; margin: 0; }
+  .todo { color: var(--copper-dark); font-style: italic; opacity: 0.85; }
+
+  /* Reader fill-in lines */
+  .yourturn { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
+  .rule { height: 0; border-bottom: 1px solid rgba(20,16,8,0.18); margin: 18px 0; }
+
+  /* ── FOOTER / CTA ──────────────────────────────────────── */
+  .outro {
+    margin-top: 44px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+  }
+  .outro h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 19px;
+    color: var(--ink);
+    margin: 0 0 8px;
+  }
+  .outro p { font-size: 14px; color: var(--tarnish); margin: 0 0 4px; }
+  .outro a { color: var(--copper); text-decoration: none; }
+  .disclaimer { font-size: 12px; font-style: italic; opacity: 0.7; margin-top: 16px; }
+
+  /* ── PRINT ─────────────────────────────────────────────── */
+  @media print {
+    body { background: #fff; }
+    .page { max-width: none; padding: 0 12mm; }
+    .npcism { background: #fff; }
+    a { color: var(--copper-dark); }
+    @page { margin: 16mm; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="cover">
+    <p class="brand">inthe<b>Gno</b> · innerwork</p>
+    <h1>The NPCisms Worksheet</h1>
+    <p class="sub">the programmed phrases running the crowd — and how to combat each one.</p>
+  </header>
+
+  <p class="intro">
+    An <b>NPCism</b> is a line the crowd repeats without ever running it through
+    their own head — a thought-terminating script, handed down and parroted back.
+    It ends a thought instead of starting one. Below are the common ones: what the
+    phrase is really doing, why it spreads, and the move to break it. Catch them as
+    they run — in others, and in yourself.
+  </p>
+
+  <div class="list">
+
+    <!-- ══ WORKED EXAMPLE #1 (rewrite in your voice or keep) ══ -->
+    <article class="npcism">
+      <p class="phrase">&ldquo;Violence is never the answer.&rdquo;</p>
+      <div class="field">
+        <p class="label">The Program</p>
+        <p class="val">Disarms the listener while the people saying it keep a monopoly on force. It flattens every context — self-defense and aggression become the same word — so the only sanctioned response left is compliance.</p>
+      </div>
+      <div class="field">
+        <p class="label">The Counter</p>
+        <p class="val">Ask: never the answer for <em>whom</em>? Separate initiated force from defense. A rule that only ever benefits the rule-maker isn't a moral principle — it's a fence.</p>
+      </div>
+      <div class="field yourturn">
+        <p class="label">Your Turn — where have you heard this, and what's your reframe?</p>
+        <div class="rule"></div>
+        <div class="rule"></div>
+      </div>
+    </article>
+
+    <!-- ══ WORKED EXAMPLE #2 ══ -->
+    <article class="npcism">
+      <p class="phrase">&ldquo;Trust the experts.&rdquo;</p>
+      <div class="field">
+        <p class="label">The Program</p>
+        <p class="val">Outsources your judgment to a title. It swaps "look at the evidence" for "obey the credential," and quietly hides who pays the expert and what they're wrong about.</p>
+      </div>
+      <div class="field">
+        <p class="label">The Counter</p>
+        <p class="val">Trust <em>evidence</em>, not authority. Ask what would change their mind, who funds them, and their track record. Real experts show their work; scripts just invoke the badge.</p>
+      </div>
+      <div class="field yourturn">
+        <p class="label">Your Turn — where have you heard this, and what's your reframe?</p>
+        <div class="rule"></div>
+        <div class="rule"></div>
+      </div>
+    </article>
+
+    <!-- ══ FILL IN #3–#10 (duplicate this block for more) ══ -->
+    <article class="npcism">
+      <p class="phrase"><span class="todo">[FILL IN: the NPCism, verbatim]</span></p>
+      <div class="field">
+        <p class="label">The Program</p>
+        <p class="val todo">[FILL IN: what the phrase is actually doing / why it gets repeated]</p>
+      </div>
+      <div class="field">
+        <p class="label">The Counter</p>
+        <p class="val todo">[FILL IN: the move to break the script]</p>
+      </div>
+      <div class="field yourturn">
+        <p class="label">Your Turn — where have you heard this, and what's your reframe?</p>
+        <div class="rule"></div>
+        <div class="rule"></div>
+      </div>
+    </article>
+
+    <article class="npcism">
+      <p class="phrase"><span class="todo">[FILL IN: the NPCism, verbatim]</span></p>
+      <div class="field"><p class="label">The Program</p><p class="val todo">[FILL IN]</p></div>
+      <div class="field"><p class="label">The Counter</p><p class="val todo">[FILL IN]</p></div>
+      <div class="field yourturn"><p class="label">Your Turn — where have you heard this, and what's your reframe?</p><div class="rule"></div><div class="rule"></div></div>
+    </article>
+
+    <article class="npcism">
+      <p class="phrase"><span class="todo">[FILL IN: the NPCism, verbatim]</span></p>
+      <div class="field"><p class="label">The Program</p><p class="val todo">[FILL IN]</p></div>
+      <div class="field"><p class="label">The Counter</p><p class="val todo">[FILL IN]</p></div>
+      <div class="field yourturn"><p class="label">Your Turn — where have you heard this, and what's your reframe?</p><div class="rule"></div><div class="rule"></div></div>
+    </article>
+
+    <article class="npcism">
+      <p class="phrase"><span class="todo">[FILL IN: the NPCism, verbatim]</span></p>
+      <div class="field"><p class="label">The Program</p><p class="val todo">[FILL IN]</p></div>
+      <div class="field"><p class="label">The Counter</p><p class="val todo">[FILL IN]</p></div>
+      <div class="field yourturn"><p class="label">Your Turn — where have you heard this, and what's your reframe?</p><div class="rule"></div><div class="rule"></div></div>
+    </article>
+
+    <article class="npcism">
+      <p class="phrase"><span class="todo">[FILL IN: the NPCism, verbatim]</span></p>
+      <div class="field"><p class="label">The Program</p><p class="val todo">[FILL IN]</p></div>
+      <div class="field"><p class="label">The Counter</p><p class="val todo">[FILL IN]</p></div>
+      <div class="field yourturn"><p class="label">Your Turn — where have you heard this, and what's your reframe?</p><div class="rule"></div><div class="rule"></div></div>
+    </article>
+
+    <article class="npcism">
+      <p class="phrase"><span class="todo">[FILL IN: the NPCism, verbatim]</span></p>
+      <div class="field"><p class="label">The Program</p><p class="val todo">[FILL IN]</p></div>
+      <div class="field"><p class="label">The Counter</p><p class="val todo">[FILL IN]</p></div>
+      <div class="field yourturn"><p class="label">Your Turn — where have you heard this, and what's your reframe?</p><div class="rule"></div><div class="rule"></div></div>
+    </article>
+
+    <article class="npcism">
+      <p class="phrase"><span class="todo">[FILL IN: the NPCism, verbatim]</span></p>
+      <div class="field"><p class="label">The Program</p><p class="val todo">[FILL IN]</p></div>
+      <div class="field"><p class="label">The Counter</p><p class="val todo">[FILL IN]</p></div>
+      <div class="field yourturn"><p class="label">Your Turn — where have you heard this, and what's your reframe?</p><div class="rule"></div><div class="rule"></div></div>
+    </article>
+
+    <article class="npcism">
+      <p class="phrase"><span class="todo">[FILL IN: the NPCism, verbatim]</span></p>
+      <div class="field"><p class="label">The Program</p><p class="val todo">[FILL IN]</p></div>
+      <div class="field"><p class="label">The Counter</p><p class="val todo">[FILL IN]</p></div>
+      <div class="field yourturn"><p class="label">Your Turn — where have you heard this, and what's your reframe?</p><div class="rule"></div><div class="rule"></div></div>
+    </article>
+
+  </div>
+
+  <footer class="outro">
+    <h2>Ready to go deeper than a worksheet?</h2>
+    <p>The programming runs deeper than phrases. The Innerwork library is the descent.</p>
+    <p><a href="https://beinthegno.com/innerwork">beinthegno.com/innerwork</a></p>
+    <p class="disclaimer">An intheGno Innerwork Publication · A practice, not therapy or medical care.</p>
+  </footer>
+
+</div>
+</body>
+</html>

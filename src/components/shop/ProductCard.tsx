@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { CatalogProduct } from "@/types/catalog";
 import { formatPrice } from "@/utils/formatPrice";
+import { TitlePlate } from "./TitlePlate";
 import styles from "./ProductCard.module.css";
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -11,7 +12,7 @@ import styles from "./ProductCard.module.css";
    ═══════════════════════════════════════════════════════════════════ */
 
 /** Strip HTML tags and collapse whitespace; flag whether it was cut. */
-function excerptOf(html: string, max = 200): { text: string; truncated: boolean } {
+function excerptOf(html: string, max = 280): { text: string; truncated: boolean } {
   const text = html
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;/g, " ")
@@ -23,7 +24,9 @@ function excerptOf(html: string, max = 200): { text: string; truncated: boolean 
     .replace(/\s+/g, " ")
     .trim();
   if (text.length <= max) return { text, truncated: false };
-  return { text: `${text.slice(0, max).trimEnd()}… `, truncated: true };
+  const cut = text.slice(0, max);
+  // stop at a whole word
+  return { text: `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,.;:-]+$/, "")}… `, truncated: true };
 }
 
 export function ProductCard({ product }: { product: CatalogProduct }) {
@@ -46,9 +49,7 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
             unoptimized
           />
         ) : (
-          <div className={styles.imagePlaceholder}>
-            <span>Image Coming Soon</span>
-          </div>
+          <TitlePlate product={product} />
         )}
       </Link>
 

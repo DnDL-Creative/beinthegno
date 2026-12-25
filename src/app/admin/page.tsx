@@ -5,11 +5,12 @@ import { isSupabaseAdminConfigured } from "@/lib/supabase-admin";
 import { isStripeConfigured } from "@/lib/stripe";
 import { isR2Configured } from "@/lib/r2";
 import { isPrintifyConfigured } from "@/lib/printify";
-import { isResendConfigured } from "@/lib/newsletter";
+import { isNewsletterConfigured } from "@/lib/newsletter";
 import { PipeFrame } from "@/components/ui/PipeFrame/PipeFrame";
 import { formatPrice } from "@/utils/formatPrice";
 import { cn } from "@/utils/cn";
 import styles from "./page.module.css";
+import { requireAdminPage } from "@/lib/auth";
 
 /* ═══════════════════════════════════════════════════════════════════
    Admin Dashboard — at-a-glance counts, integration wiring status,
@@ -106,6 +107,7 @@ type Integration = {
 };
 
 export default async function AdminDashboardPage() {
+  await requireAdminPage(); // every admin page checks for itself (see src/lib/auth.ts)
   const counts = await loadCounts();
 
   const integrations: Integration[] = [
@@ -125,9 +127,9 @@ export default async function AdminDashboardPage() {
       hint: "add STRIPE_SECRET_KEY + STRIPE_WEBHOOK_SECRET",
     },
     {
-      name: "resend (newsletter)",
-      live: isResendConfigured(),
-      hint: "add RESEND_API_KEY",
+      name: "brevo (newsletter)",
+      live: isNewsletterConfigured(),
+      hint: "add BREVO_API_KEY + BREVO_LIST_ID",
     },
     {
       name: "printify (apparel fulfillment)",

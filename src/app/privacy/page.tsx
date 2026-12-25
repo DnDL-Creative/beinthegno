@@ -86,7 +86,7 @@ export default function PrivacyPage() {
               <strong>Vercel</strong> — hosting for this website.
             </li>
             <li>
-              <strong>Resend</strong> — sending the newsletter.
+              <strong>Brevo</strong> — sending the newsletter.
             </li>
           </ul>
         </section>

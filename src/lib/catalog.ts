@@ -44,6 +44,11 @@ const SLUG_ALIASES: Record<string, string[]> = {
   healing: ["innerwork", "healing"],
 };
 
+/** The one address we link to, whichever name the row still carries. */
+function canonicalSlug(slug: string): string {
+  return SLUG_ALIASES[slug]?.[0] ?? slug;
+}
+
 /** Every slug a request for `slug` should match, most-preferred first. */
 function slugCandidates(slug: string): string[] {
   return SLUG_ALIASES[slug] ?? [slug];
@@ -82,7 +87,7 @@ function getReadClient(): SupabaseClient {
 function mapCollection(row: ItgCollectionRow): CatalogCollection {
   return {
     id: row.id,
-    slug: row.slug,
+    slug: canonicalSlug(row.slug),
     title: row.title,
     navLabel: row.nav_label,
     tagline: row.tagline,
@@ -264,7 +269,7 @@ export const getProductByHandle = unstable_cache(
         itg_collections: { slug: string; nav_label: string } | null;
       };
       const assets = await fetchAssetsFor(db, [product.id]);
-      return mapProduct(product, assets.get(product.id) ?? [], rel?.slug, rel?.nav_label);
+      return mapProduct(product, assets.get(product.id) ?? [], rel ? canonicalSlug(rel.slug) : undefined, rel?.nav_label);
     } catch (e) {
       console.warn(`[intheGno] getProductByHandle(${handle}) failed:`, e);
       return null;
@@ -277,7 +282,7 @@ export const getProductByHandle = unstable_cache(
 /* ── PURCHASABILITY ──────────────────────────────────────────────── */
 
 /**
- * Can this product be bought right now? Everything checks out through
+ * Can this product be bought right now? (A "coming soon" badge means no.) Everything checks out through
  * Stripe; physical goods fulfill via Printify after payment.
  * - digital/bundle → needs at least one deliverable file (a bundle with no
  *   files would take money and deliver NOTHING — fail closed)
@@ -286,6 +291,14 @@ export const getProductByHandle = unstable_cache(
 export function getPurchasability(product: CatalogProduct): Purchasability {
   if (product.status !== "active") {
     return { canBuy: false, reason: "archived" };
+  }
+
+  // The "coming soon" badge is a lock as well as a label: without this, the
+  // minute a Stripe key goes in, everything marked "coming soon" could be
+  // bought. Checkout asks this same function, so it holds there too. Clear
+  // the badge in /admin to put a product on sale.
+  if (product.badge.trim().toLowerCase() === "coming soon") {
+    return { canBuy: false, reason: "coming-soon" };
   }
 
   const deliversFiles =

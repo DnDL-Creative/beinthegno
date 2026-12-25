@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter, JetBrains_Mono, Newsreader, Outfit, Space_Grotesk } from "next/font/google";
 import { CookieConsent } from "@/components/ui/CookieConsent/CookieConsent";
+import { FreebiePopup } from "@/components/marketing/FreebiePopup";
 import { SiteNav } from "@/components/layout/SiteNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ServiceWorkerRegistrar } from "@/components/pwa/ServiceWorkerRegistrar";
@@ -142,6 +143,7 @@ export default function RootLayout({
         {children}
         <SiteFooter />
         <CookieConsent />
+        <FreebiePopup />
         <ServiceWorkerRegistrar />
         {/* Site-wide live chat (intheGno tawk.to property). IDs are public — they
             ship in the embed script — so hardcoded like CineSonic / Blue Flag. */}

@@ -28,22 +28,6 @@
   display: block;
 }
 
-.imagePlaceholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--surface);
-  color: var(--tagline-color);
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: 400;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  opacity: 0.6;
-}
-
 /* ── DETAILS ─────────────────────────────────────────────────────── */
 
 .details {
@@ -55,7 +39,7 @@
 .badge {
   display: inline-block;
   font-family: var(--font-body);
-  font-size: 0.55rem;
+  font-size: 0.6875rem;
   font-weight: 400;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -63,7 +47,6 @@
   border: 1px solid var(--pipe-color);
   padding: 2px 10px;
   border-radius: var(--radius-full);
-  opacity: 0.8;
   width: fit-content;
 }
 

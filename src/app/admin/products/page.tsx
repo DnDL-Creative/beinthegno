@@ -6,6 +6,7 @@ import { formatPrice } from "@/utils/formatPrice";
 import { cn } from "@/utils/cn";
 import { ProductFilters } from "./ProductFilters";
 import styles from "../admin-table.module.css";
+import { requireAdminPage } from "@/lib/auth";
 
 /* ═══════════════════════════════════════════════════════════════════
    Products — list view (all products, every status).
@@ -41,6 +42,7 @@ export default async function AdminProductsPage({
     type?: string;
   }>;
 }) {
+  await requireAdminPage(); // every admin page checks for itself (see src/lib/auth.ts)
   const sp = await searchParams;
 
   const db = createSupabaseAdminClient();

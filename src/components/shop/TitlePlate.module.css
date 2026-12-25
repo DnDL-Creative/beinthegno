@@ -1,0 +1,155 @@
+/* ═══════════════════════════════════════════════════════════════════
+   TitlePlate — sizes are in cqw, so one plate works from a phone tile
+   up to the product page.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.wall {
+  container-type: inline-size;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  /* sampled from the wall in the tee photos */
+  background: linear-gradient(100deg, #dd9b74 0%, #cf8a61 30%, #a9623b 72%, #8a4a29 100%);
+}
+
+.book,
+.tag {
+  position: relative;
+}
+
+.face {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  background: #f6f1e8;
+}
+
+/* ── A BOOK ──────────────────────────────────────────────────────── */
+
+.book {
+  width: 50cqw;
+  aspect-ratio: 2 / 3;
+}
+
+.book .face {
+  height: 100%;
+  padding: 7cqw 5cqw 5cqw 8cqw;
+  border-radius: 0.5cqw 1.2cqw 1.2cqw 0.5cqw;
+  box-shadow:
+    inset 2.6cqw 0 0 #b87333,
+    inset 3.1cqw 0 0 hsla(20, 40%, 20%, 0.14),
+    1.4cqw 2cqw 5cqw hsla(18, 45%, 14%, 0.42);
+}
+
+/* the other two of the three */
+.set::before,
+.set::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 0.5cqw 1.2cqw 1.2cqw 0.5cqw;
+  background: #e9dfcf;
+  box-shadow:
+    inset 2.6cqw 0 0 #8a4a29,
+    1cqw 1.4cqw 3.4cqw hsla(18, 45%, 14%, 0.34);
+}
+
+.set::before {
+  transform: rotate(-9deg) translate(-7cqw, 1cqw);
+}
+
+.set::after {
+  transform: rotate(8deg) translate(7cqw, 0.6cqw);
+}
+
+/* ── A SWING TAG ─────────────────────────────────────────────────── */
+
+.tag {
+  width: 46cqw;
+  margin-top: 12cqw;
+  transform: rotate(-4deg);
+  transform-origin: 50% -30%;
+}
+
+.tag .face {
+  min-height: 58cqw;
+  padding: 17cqw 5cqw 5cqw;
+  clip-path: polygon(22% 0, 78% 0, 100% 15%, 100% 100%, 0 100%, 0 15%);
+}
+
+/* the shadow sits on the holder, since the clipped face can't cast one */
+.tag {
+  filter: drop-shadow(1cqw 1.8cqw 2.4cqw hsla(18, 45%, 14%, 0.4));
+}
+
+/* string, then the eyelet */
+.tag::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: calc(50% - 0.35cqw);
+  bottom: calc(100% - 8cqw);
+  width: 0.7cqw;
+  height: 46cqw;
+  background: #6d3a20;
+}
+
+.tag::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: calc(50% - 2.4cqw);
+  top: 5.6cqw;
+  width: 4.8cqw;
+  height: 4.8cqw;
+  border: 1.2cqw solid #b87333;
+  border-radius: 50%;
+  background: #a9623b;
+}
+
+.tag .title {
+  text-align: center;
+}
+
+.tag .mark {
+  align-self: center;
+}
+
+/* ── TYPE ────────────────────────────────────────────────────────── */
+
+.title {
+  font-family: var(--title-font);
+  font-size: 6.4cqw;
+  font-weight: 300;
+  line-height: 1.18;
+  letter-spacing: 0.01em;
+  color: #1c1c1c;
+  text-wrap: balance;
+}
+
+.copper {
+  color: #b87333;
+}
+
+.title .copper {
+  font-weight: 500;
+}
+
+.rest {
+  margin-top: 2.4cqw;
+  font-family: var(--title-font);
+  font-size: 3.1cqw;
+  font-weight: 300;
+  line-height: 1.35;
+  color: hsl(20, 25%, 30%);
+}
+
+.mark {
+  margin-top: auto;
+  font-family: var(--title-font);
+  font-size: 3.4cqw;
+  font-weight: 300;
+  color: #1c1c1c;
+}
