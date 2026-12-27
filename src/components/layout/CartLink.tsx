@@ -11,10 +11,31 @@ import styles from "./CartLink.module.css";
 
    Polls /api/cart on mount, on the custom "itg:cart" event (dispatched
    after any cart mutation), and whenever the tab regains visibility.
-   Errors are swallowed so the nav never breaks.
+   Errors are swallowed so the nav never breaks. Up to three of these are
+   on a page at once and they all ask together, so they share one request.
 
    showLabel — icon + "cart" text (drawer); default icon-only (top nav).
    ═══════════════════════════════════════════════════════════════════ */
+
+let asking: Promise<number | null> | null = null;
+
+/** How many things are in the cart, or null when it couldn't be read. */
+function fetchCount(): Promise<number | null> {
+  if (!asking) {
+    asking = fetch("/api/cart", { cache: "no-store" })
+      .then(async (res) => {
+        if (!res.ok) return null;
+        const data: { totalQuantity?: number } = await res.json();
+        return data.totalQuantity ?? 0;
+      })
+      .catch(() => null);
+    // Shared for this moment only: the next change must ask again.
+    setTimeout(() => {
+      asking = null;
+    }, 0);
+  }
+  return asking;
+}
 
 export function CartLink({
   className,
@@ -26,14 +47,8 @@ export function CartLink({
   const [count, setCount] = useState(0);
 
   const refresh = useCallback(async () => {
-    try {
-      const res = await fetch("/api/cart", { cache: "no-store" });
-      if (!res.ok) return;
-      const data: { totalQuantity?: number } = await res.json();
-      setCount(data.totalQuantity ?? 0);
-    } catch {
-      /* swallow — keep last known count */
-    }
+    const next = await fetchCount();
+    if (next !== null) setCount(next); // otherwise keep the last known count
   }, []);
 
   useEffect(() => {

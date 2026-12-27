@@ -46,3 +46,11 @@ export function getRelativeTime(dateString: string): string {
 
   return formatDateShort(dateString);
 }
+
+/** The year it is in Ohio, for lines that would otherwise go stale on January 1. */
+export function currentYear(): string {
+  return new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    timeZone: "America/New_York",
+  }).format(new Date());
+}

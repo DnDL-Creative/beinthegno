@@ -4,13 +4,13 @@
    Admin Server Actions — the write path for the custom CMS.
 
    Every action authorizes first (getAdminUser), writes via the
-   service-role client, and revalidates the catalog cache tag so the
-   storefront reflects the change immediately.
+   service-role client, and expires the catalog cache tag so the next
+   visitor (usually the owner, checking) already sees the change.
 
    Returns plain { ok, error?, id? } objects — never throws raw.
    ═══════════════════════════════════════════════════════════════════ */
 
-import { revalidateTag } from "next/cache";
+import { updateTag } from "next/cache";
 import { getAdminUser } from "@/lib/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { CATALOG_TAG } from "@/lib/catalog";
@@ -141,7 +141,7 @@ export async function saveCollection(
         .update(row)
         .eq("id", input.id);
       if (error) return { ok: false, error: friendly(error.message) };
-      revalidateTag(CATALOG_TAG, "max");
+      updateTag(CATALOG_TAG);
       return { ok: true, id: input.id };
     }
 
@@ -151,7 +151,7 @@ export async function saveCollection(
       .select("id")
       .single();
     if (error) return { ok: false, error: friendly(error.message) };
-    revalidateTag(CATALOG_TAG, "max");
+    updateTag(CATALOG_TAG);
     return { ok: true, id: data?.id };
   } catch (e) {
     console.error("[intheGno] saveCollection failed:", e);
@@ -170,7 +170,7 @@ export async function deleteCollection(
     const db = createSupabaseAdminClient();
     const { error } = await db.from("itg_collections").delete().eq("id", id);
     if (error) return { ok: false, error: friendly(error.message) };
-    revalidateTag(CATALOG_TAG, "max");
+    updateTag(CATALOG_TAG);
     return { ok: true };
   } catch (e) {
     console.error("[intheGno] deleteCollection failed:", e);
@@ -257,32 +257,43 @@ export async function saveProduct(
     images: Array.isArray(input.images) ? input.images : [],
     options: Array.isArray(input.options) ? input.options : [],
     features: Array.isArray(input.features) ? input.features : [],
-    requires_shipping: Boolean(input.requiresShipping),
+    // The form hides this box for a digital product and leaves it ticked.
+    requires_shipping: input.productType !== "digital" && Boolean(input.requiresShipping),
     featured: Boolean(input.featured),
     sort_order: Number.isFinite(input.sortOrder) ? input.sortOrder : 0,
     seo_title: input.seoTitle ?? "",
     seo_description: input.seoDescription ?? "",
-    metadata: { price_note: input.priceNote ?? "" },
   };
+  const note = { price_note: input.priceNote ?? "" };
 
   try {
     if (input.id) {
+      // The form only knows the price note. Everything else in here (a book's
+      // format line, Printify's item numbers) has to survive the save.
+      const { data: saved, error: readErr } = await db
+        .from("itg_products")
+        .select("metadata")
+        .eq("id", input.id)
+        .maybeSingle<{ metadata: Record<string, unknown> | null }>();
+      if (readErr || !saved) {
+        return { ok: false, error: "couldn't read the saved product, so nothing was changed. try again" };
+      }
       const { error } = await db
         .from("itg_products")
-        .update(row)
+        .update({ ...row, metadata: { ...saved.metadata, ...note } })
         .eq("id", input.id);
       if (error) return { ok: false, error: friendly(error.message) };
-      revalidateTag(CATALOG_TAG, "max");
+      updateTag(CATALOG_TAG);
       return { ok: true, id: input.id };
     }
 
     const { data, error } = await db
       .from("itg_products")
-      .insert(row)
+      .insert({ ...row, metadata: note })
       .select("id")
       .single();
     if (error) return { ok: false, error: friendly(error.message) };
-    revalidateTag(CATALOG_TAG, "max");
+    updateTag(CATALOG_TAG);
     return { ok: true, id: data?.id };
   } catch (e) {
     console.error("[intheGno] saveProduct failed:", e);
@@ -318,7 +329,7 @@ export async function deleteProduct(id: string): Promise<AdminActionResult> {
 
     const { error } = await db.from("itg_products").delete().eq("id", id);
     if (error) return { ok: false, error: friendly(error.message) };
-    revalidateTag(CATALOG_TAG, "max");
+    updateTag(CATALOG_TAG);
     return { ok: true };
   } catch (e) {
     console.error("[intheGno] deleteProduct failed:", e);
@@ -373,7 +384,7 @@ export async function createAsset(
       .select("id")
       .single();
     if (error) return { ok: false, error: friendly(error.message) };
-    revalidateTag(CATALOG_TAG, "max");
+    updateTag(CATALOG_TAG);
     return { ok: true, id: data?.id };
   } catch (e) {
     console.error("[intheGno] createAsset failed:", e);
@@ -410,7 +421,7 @@ export async function deleteAsset(id: string): Promise<AdminActionResult> {
       .delete()
       .eq("id", id);
     if (error) return { ok: false, error: friendly(error.message) };
-    revalidateTag(CATALOG_TAG, "max");
+    updateTag(CATALOG_TAG);
     return { ok: true };
   } catch (e) {
     console.error("[intheGno] deleteAsset failed:", e);

@@ -8,17 +8,18 @@
    EMAIL_FROM is unset, we log and return false; the caller ignores it.
 
    EMAIL_FROM must be on a domain authenticated in Brevo, e.g.
-   "intheGno <hello@beinthegno.com>".
+   "intheGno <dm@beinthegno.com>".
    ═══════════════════════════════════════════════════════════════════ */
 
 import { emailConfigured, sendEmail } from "./brevo";
 import type { Freebie } from "./freebies";
 
-function escapeHtml(s: string): string {
+export function escapeHtml(s: string): string {
   return s
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 export async function sendFreebieEmail(

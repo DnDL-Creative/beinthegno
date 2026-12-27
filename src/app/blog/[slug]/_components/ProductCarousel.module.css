@@ -103,26 +103,6 @@
   object-fit: cover;
 }
 
-.placeholder {
-  width: 100%;
-  aspect-ratio: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: hsl(38, 25%, 90%);
-  border-radius: var(--radius-sm);
-}
-
-.placeholderText {
-  font-family: var(--font-body);
-  font-size: var(--text-xs);
-  font-weight: 400;
-  font-style: italic;
-  color: var(--nav-color);
-  opacity: 0.5;
-  letter-spacing: 0.04em;
-}
-
 .details {
   padding: var(--space-1) 0 0;
   display: flex;
@@ -169,6 +149,20 @@
 }
 
 @media (max-width: 640px) {
+  /* a thumb needs 44px */
+  .controlsRow {
+    flex-wrap: wrap;
+  }
+
+  .playBtn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .sortPill {
+    min-height: 44px;
+  }
+
   .cardLink {
     flex: 0 0 180px;
   }

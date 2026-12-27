@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 .main {
-  min-height: 100dvh;
+  min-height: 100vh;
   background: var(--background);
   display: flex;
   flex-direction: column;
@@ -22,7 +22,8 @@
   letter-spacing: var(--footer-letter-spacing);
   color: var(--nav-color);
   text-decoration: none;
-  align-self: flex-start;
+  /* a thumb needs 44px */
+  padding: 1rem;
   transition: color var(--duration-fast) var(--ease-out);
 }
 
@@ -73,5 +74,28 @@
   opacity: 0.7;
 }
 
-@media (max-width: 640px) {
+/* "try again", when something couldn't be read */
+.retry {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-6);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  text-decoration: none;
+  color: var(--cookie-btn-color);
+  background: var(--pipe-color);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--duration-normal) var(--ease-out);
+}
+
+.retry:hover {
+  color: var(--cookie-btn-color);
+  background: var(--cookie-btn-bg-hover);
+  text-decoration: none;
 }

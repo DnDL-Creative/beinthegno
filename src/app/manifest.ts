@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
+import { SITE_DESCRIPTION } from "@/lib/constants";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "intheGno — Stay Grounded",
     short_name: "intheGno",
-    description:
-      "Tools for the spiritually autonomous. Copper, orgone, EMF protection, and apparel for those who question everything.",
+    description: SITE_DESCRIPTION,
     start_url: "/",
     display: "standalone",
     background_color: "hsl(40, 30%, 94%)",   // --color-vellum

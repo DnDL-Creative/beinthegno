@@ -1,13 +1,20 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
-import { getCart } from "@/lib/cart";
-import { getProductByHandle, getPurchasability } from "@/lib/catalog";
+import { getCartForCheckout } from "@/lib/cart";
+import { getPurchasability } from "@/lib/catalog";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
-import { SITE_URL, FREE_SHIPPING_THRESHOLD } from "@/lib/constants";
+import { SITE_URL, shippingCents } from "@/lib/constants";
+import { rateLimit, clientIp } from "@/lib/rate-limit";
 import type { CartLine } from "@/types/cart";
+import type { ProductOptionGroup } from "@/types/catalog";
 
 export const runtime = "nodejs";
+
+// Every try writes an order row and opens a Stripe checkout. Twenty in ten
+// minutes leaves room for someone going back and forth to change their cart.
+const LIMIT = 20;
+const WINDOW_MS = 10 * 60 * 1000;
 
 function siteUrl(): string {
   return process.env.NEXT_PUBLIC_SITE_URL || SITE_URL;
@@ -16,30 +23,41 @@ function siteUrl(): string {
 const SHIP_COUNTRIES: Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry[] =
   ["US", "CA", "GB", "AU", "DE", "FR", "IT", "ES", "NL", "IE", "NZ"];
 
-// Shipping. The product page advertises "Free shipping on orders over $75",
-// but checkout previously charged the flat rate on EVERY physical order —
-// a published promise the customer was never given. These two constants are
-// now the single source of truth for both the charge and the on-site copy
-// (see FREE_SHIPPING_THRESHOLD in src/lib/constants.ts).
-const FLAT_SHIPPING_CENTS = 600;
+/** "All Outta Loosh (M, Black)". The picks are part of the name, so they show
+ *  wherever Stripe, the emails and the order page show the item. */
+function itemName(line: CartLine): string {
+  const picks = Object.values(line.options);
+  return picks.length ? `${line.title} (${picks.join(", ")})` : line.title;
+}
 
-/** "Size: M · Color: Black" for line display. */
-function optionsLabel(options: Record<string, string>): string {
-  const parts = Object.keys(options)
-    .sort()
-    .map((k) => `${k}: ${options[k]}`);
-  return parts.join(" · ");
+/**
+ * Did the buyer pick exactly what this product offers: every choice made,
+ * each one from its own list, and nothing extra? The picks come from the
+ * buyer's cookie and end up on the order and in Stripe, so without this
+ * someone could write their own size or a note to whoever packs it.
+ */
+function optionsMatch(
+  groups: ProductOptionGroup[],
+  picked: Record<string, string>
+): boolean {
+  const names = new Set(groups.map((g) => g.name));
+  return (
+    Object.keys(picked).length === names.size &&
+    [...names].every((name) =>
+      groups.some((g) => g.name === name && g.values.includes(picked[name]))
+    )
+  );
 }
 
 /**
  * Build a Stripe Checkout Session from the cookie cart (digital +
  * physical in one order). Creates a pending itg_orders row + line items;
- * the Stripe webhook flips it to paid, releases digital download tokens,
- * and submits physical lines to Printify.
+ * once Stripe says it's paid, lib/orders.ts opens the downloads, emails the
+ * shop and the buyer, and hands shirts to the print shop.
  *
  * POST (no body) → { url }  (redirect the browser there)
  */
-export async function POST() {
+export async function POST(request: Request) {
   if (!isStripeConfigured()) {
     return NextResponse.json(
       { error: "Checkout isn't wired up yet. Add STRIPE_SECRET_KEY." },
@@ -47,7 +65,29 @@ export async function POST() {
     );
   }
 
-  const cart = await getCart();
+  const gate = rateLimit(`checkout:${clientIp(request)}`, LIMIT, WINDOW_MS);
+  if (!gate.ok) {
+    return NextResponse.json(
+      { error: "That's a lot of tries in a row. Please wait a few minutes and check out again." },
+      { status: 429, headers: { "Retry-After": String(gate.retryAfter) } }
+    );
+  }
+
+  // Never charge for part of an order because one item couldn't be read.
+  let loaded: Awaited<ReturnType<typeof getCartForCheckout>>;
+  try {
+    loaded = await getCartForCheckout();
+  } catch (e) {
+    console.error("[intheGno] Checkout could not read the catalog:", e);
+    return NextResponse.json(
+      {
+        error:
+          "We couldn't read your whole cart just now, so nothing was charged. Try again in a moment.",
+      },
+      { status: 503 }
+    );
+  }
+  const { cart, products } = loaded;
   if (cart.lines.length === 0) {
     return NextResponse.json({ error: "Your cart is empty." }, { status: 400 });
   }
@@ -60,10 +100,13 @@ export async function POST() {
   // Re-run the SAME getPurchasability the UI uses, against fresh catalog
   // data, so an asset deleted after add-to-cart is caught too.
   const blocked: string[] = [];
+  const pickAgain: string[] = [];
   for (const line of cart.lines) {
-    const fresh = await getProductByHandle(line.handle);
+    const fresh = products.get(line.handle);
     if (!fresh || !getPurchasability(fresh).canBuy) {
       blocked.push(line.title);
+    } else if (!optionsMatch(fresh.options, line.options)) {
+      pickAgain.push(line.title);
     }
     if (!Number.isInteger(line.quantity) || line.quantity < 1) {
       blocked.push(line.title);
@@ -75,6 +118,19 @@ export async function POST() {
         error: `Not available right now: ${[...new Set(blocked)].join(
           ", "
         )}. Please remove ${blocked.length > 1 ? "them" : "it"} from your cart.`,
+      },
+      { status: 400 }
+    );
+  }
+  if (pickAgain.length > 0) {
+    const names = [...new Set(pickAgain)].join(", ");
+    return NextResponse.json(
+      {
+        error: `The choices for ${names} have changed. Please remove ${
+          pickAgain.length > 1 ? "them" : "it"
+        } from your cart, then add ${
+          pickAgain.length > 1 ? "them" : "it"
+        } again.`,
       },
       { status: 400 }
     );
@@ -103,9 +159,7 @@ export async function POST() {
     cart.lines.map((l: CartLine) => ({
       order_id: order.id,
       product_id: l.productId,
-      title: Object.keys(l.options).length
-        ? `${l.title} — ${optionsLabel(l.options)}`
-        : l.title,
+      title: itemName(l),
       unit_amount: l.unitPrice,
       quantity: l.quantity,
     }))
@@ -126,10 +180,7 @@ export async function POST() {
         currency: l.currency.toLowerCase(),
         unit_amount: Math.round(l.unitPrice * 100),
         product_data: {
-          name: l.title,
-          ...(Object.keys(l.options).length
-            ? { description: optionsLabel(l.options) }
-            : {}),
+          name: itemName(l),
           // Stripe turns down the whole checkout if a picture isn't a full web
           // address, and pictures kept in /public start with a slash.
           ...(l.image ? { images: [new URL(l.image, siteUrl()).toString()] } : {}),
@@ -150,17 +201,16 @@ export async function POST() {
   // Honors the advertised free-shipping threshold instead of charging the
   // flat rate on every order.
   if (cart.hasPhysical) {
-    const freeShipping =
-      FREE_SHIPPING_THRESHOLD !== null && cart.subtotal >= FREE_SHIPPING_THRESHOLD;
+    const amount = shippingCents(cart.subtotal);
 
     params.shipping_address_collection = { allowed_countries: SHIP_COUNTRIES };
     params.shipping_options = [
       {
         shipping_rate_data: {
           type: "fixed_amount",
-          display_name: freeShipping ? "Free shipping" : "Standard shipping",
+          display_name: amount === 0 ? "Free shipping" : "Standard shipping",
           fixed_amount: {
-            amount: freeShipping ? 0 : FLAT_SHIPPING_CENTS,
+            amount,
             currency: cart.currency.toLowerCase(),
           },
         },

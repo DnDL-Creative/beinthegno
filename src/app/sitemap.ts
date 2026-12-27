@@ -5,8 +5,8 @@ import { getAllSlugs } from "@/app/blog/posts";
 /* ═══════════════════════════════════════════════════════════════════
    sitemap.xml — generated index of public URLs.
 
-   Static pages + every published collection, every active product,
-   and every published blog post. All data fetching is wrapped so a
+   Static pages + every collection with something in it, every active
+   product, and every published blog post. All data fetching is wrapped so a
    transient backend failure degrades to the static map instead of a 500.
    ═══════════════════════════════════════════════════════════════════ */
 
@@ -39,16 +39,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const collections = await getCollections();
     for (const collection of collections) {
-      entries.push({
-        url: `${BASE_URL}/${collection.slug}`,
-        lastModified: now,
-        changeFrequency: "weekly",
-        priority: 0.8,
-      });
-
       try {
-        const result = await getCollectionWithProducts(collection.slug);
-        for (const product of result?.products ?? []) {
+        const products = (await getCollectionWithProducts(collection.slug))?.products ?? [];
+        // An empty section stays out until it has something to show.
+        if (products.length === 0) continue;
+        entries.push({
+          url: `${BASE_URL}/${collection.slug}`,
+          lastModified: now,
+          changeFrequency: "weekly",
+          priority: 0.8,
+        });
+        for (const product of products) {
           entries.push({
             url: `${BASE_URL}/${collection.slug}/${product.handle}`,
             lastModified: now,
@@ -57,7 +58,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           });
         }
       } catch {
-        // Skip this collection's products; keep the rest of the map.
+        // This collection couldn't be read; keep the rest of the map.
       }
     }
   } catch {

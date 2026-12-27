@@ -107,7 +107,7 @@
 /* ── CONTENT SHELL ───────────────────────────────────────────────── */
 
 .content {
-  min-height: 50dvh;
+  min-height: 50vh;
   background: var(--background);
 }
 

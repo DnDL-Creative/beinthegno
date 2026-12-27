@@ -14,6 +14,21 @@
   }
 }
 
+/* ── Cart, left of the hamburger ─────────────────────────────────── */
+
+.barCart {
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--pipe-color);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.barCart:hover {
+  color: var(--nav-color-hover);
+}
+
 /* ── Hamburger (opens only) ──────────────────────────────────────── */
 
 .hamburger {
@@ -107,8 +122,8 @@
 }
 
 .closeBtn {
-  height: 40px;
-  width: 40px;
+  height: 44px;
+  width: 44px;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -3,9 +3,10 @@ import Link from "next/link";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { isSupabaseAdminConfigured } from "@/lib/supabase-admin";
 import { isStripeConfigured } from "@/lib/stripe";
-import { isR2Configured } from "@/lib/r2";
+import { isR2Configured, isPrivateStorageConfigured } from "@/lib/r2";
 import { isPrintifyConfigured } from "@/lib/printify";
 import { isNewsletterConfigured } from "@/lib/newsletter";
+import { orderMailReady } from "@/lib/order-mail";
 import { PipeFrame } from "@/components/ui/PipeFrame/PipeFrame";
 import { formatPrice } from "@/utils/formatPrice";
 import { cn } from "@/utils/cn";
@@ -122,6 +123,11 @@ export default async function AdminDashboardPage() {
       hint: "add R2_ACCOUNT_ID + R2_ACCESS_KEY_ID + R2_SECRET_ACCESS_KEY",
     },
     {
+      name: "private storage (paid files)",
+      live: isPrivateStorageConfigured(),
+      hint: "add R2_PRIVATE_BUCKET before uploading a paid file, or it gets a public address",
+    },
+    {
       name: "stripe (all checkout)",
       live: isStripeConfigured(),
       hint: "add STRIPE_SECRET_KEY + STRIPE_WEBHOOK_SECRET",
@@ -130,6 +136,11 @@ export default async function AdminDashboardPage() {
       name: "brevo (newsletter)",
       live: isNewsletterConfigured(),
       hint: "add BREVO_API_KEY + BREVO_LIST_ID",
+    },
+    {
+      name: "order emails (to you and the buyer)",
+      live: orderMailReady(),
+      hint: "add BREVO_API_KEY + EMAIL_FROM before opening, or nobody is told about a paid order",
     },
     {
       name: "printify (apparel fulfillment)",

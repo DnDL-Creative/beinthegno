@@ -8,6 +8,7 @@ import {
   updateCartLineAction,
   removeCartLineAction,
 } from "@/app/actions/cart";
+import { FREE_SHIPPING_THRESHOLD, shippingCents } from "@/lib/constants";
 import { formatPrice } from "@/utils/formatPrice";
 import styles from "./page.module.css";
 
@@ -84,6 +85,9 @@ export function CartLines({ cart }: { cart: Cart }) {
     setCheckingOut(false);
   }
 
+  const shipping = shippingCents(cart.subtotal) / 100;
+  const toFree = FREE_SHIPPING_THRESHOLD === null ? 0 : FREE_SHIPPING_THRESHOLD - cart.subtotal;
+
   return (
     <div className={styles.cart}>
       <ul className={styles.lines}>
@@ -117,27 +121,29 @@ export function CartLines({ cart }: { cart: Cart }) {
               </div>
 
               <div className={styles.lineControls}>
-                <div className={styles.stepper}>
-                  <button
-                    type="button"
-                    className={styles.stepBtn}
-                    onClick={() => changeQty(line, line.quantity - 1)}
-                    disabled={busy}
-                    aria-label="Decrease quantity"
-                  >
-                    −
-                  </button>
-                  <span className={styles.qty}>{line.quantity}</span>
-                  <button
-                    type="button"
-                    className={styles.stepBtn}
-                    onClick={() => changeQty(line, line.quantity + 1)}
-                    disabled={busy}
-                    aria-label="Increase quantity"
-                  >
-                    +
-                  </button>
-                </div>
+                {!line.oneOnly && (
+                  <div className={styles.stepper}>
+                    <button
+                      type="button"
+                      className={styles.stepBtn}
+                      onClick={() => changeQty(line, line.quantity - 1)}
+                      disabled={busy}
+                      aria-label="Decrease quantity"
+                    >
+                      −
+                    </button>
+                    <span className={styles.qty}>{line.quantity}</span>
+                    <button
+                      type="button"
+                      className={styles.stepBtn}
+                      onClick={() => changeQty(line, line.quantity + 1)}
+                      disabled={busy}
+                      aria-label="Increase quantity"
+                    >
+                      +
+                    </button>
+                  </div>
+                )}
                 <button
                   type="button"
                   className={styles.remove}
@@ -161,11 +167,23 @@ export function CartLines({ cart }: { cart: Cart }) {
             {money(cart.subtotal, cart.currency)}
           </span>
         </div>
-        <p className={styles.taxNote}>
-          {cart.hasPhysical
-            ? "shipping + taxes calculated at checkout"
-            : "instant delivery — taxes calculated at checkout"}
-        </p>
+        {cart.hasPhysical ? (
+          <>
+            <div className={styles.subtotal}>
+              <span className={styles.subtotalLabel}>shipping</span>
+              <span className={styles.shippingAmount}>
+                {shipping === 0 ? "free" : money(shipping, cart.currency)}
+              </span>
+            </div>
+            {shipping > 0 && toFree > 0 && (
+              <p className={styles.note}>
+                add {money(toFree, cart.currency)} more and shipping is free
+              </p>
+            )}
+          </>
+        ) : (
+          <p className={styles.note}>instant delivery</p>
+        )}
         <button
           type="button"
           className={styles.checkout}

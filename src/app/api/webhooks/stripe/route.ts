@@ -1,18 +1,29 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import type Stripe from "stripe";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
-import { markOrderPaidFromSession, fulfillPaidOrder } from "@/lib/orders";
+import {
+  markOrderPaidFromSession,
+  fulfillPaidOrder,
+  closeOrderForPayment,
+  reopenOrderForPayment,
+} from "@/lib/orders";
 
 export const runtime = "nodejs";
 
 /**
- * Stripe Webhook — authoritative fulfillment for digital orders.
+ * Stripe Webhook — the authoritative word on every order: paid, refunded
+ * or disputed.
  * Configure in Stripe Dashboard → Developers → Webhooks:
  *   endpoint  https://www.beinthegno.com/api/webhooks/stripe
  *             (keep the www: without it the address redirects, and Stripe
  *             counts a redirect as a failed delivery)
  *   payload   Snapshot (constructEvent can't read Thin)
  *   events    checkout.session.completed
+ *             checkout.session.async_payment_succeeded  (bank payments that
+ *                                                        clear days later)
+ *             charge.refunded
+ *             charge.dispute.created
+ *             charge.dispute.closed
  * and set STRIPE_WEBHOOK_SECRET.
  */
 export async function POST(request: Request) {
@@ -38,24 +49,61 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
 
-  if (event.type === "checkout.session.completed") {
-    const session = event.data.object as Stripe.Checkout.Session;
-    try {
-      const order = await markOrderPaidFromSession(session);
-      // Only fulfill on the FIRST transition to paid. Stripe redelivers
-      // webhooks, and fulfillPaidOrder submits (and pays for) a Printify
-      // order — running it twice would ship and bill the item twice.
-      if (order && !order.alreadyPaid) {
-        await fulfillPaidOrder(order.id, session);
-      }
-    } catch (err) {
-      // A transient DB failure must NOT be acked. Returning 500 makes
-      // Stripe retry with backoff instead of marking the event delivered
-      // and stranding a paid order as `pending` forever.
-      console.error("[intheGno] Stripe webhook processing failed:", err);
-      return NextResponse.json({ error: "Processing failed" }, { status: 500 });
-    }
+  try {
+    await handleEvent(event);
+  } catch (err) {
+    // A transient DB failure must NOT be acked. Returning 500 makes
+    // Stripe retry with backoff instead of marking the event delivered
+    // and stranding a paid order as `pending` forever.
+    console.error(`[intheGno] Stripe webhook ${event.type} failed:`, err);
+    return NextResponse.json({ error: "Processing failed" }, { status: 500 });
   }
 
   return NextResponse.json({ received: true });
+}
+
+async function handleEvent(event: Stripe.Event): Promise<void> {
+  switch (event.type) {
+    case "checkout.session.completed":
+    case "checkout.session.async_payment_succeeded": {
+      const session = event.data.object;
+      const order = await markOrderPaidFromSession(session);
+      // Only fulfill on the FIRST transition to paid. Stripe redelivers
+      // webhooks, and the thank-you page may have got here first; running
+      // it twice would print, bill and email everything twice. It runs
+      // after the reply, because Stripe holds the buyer on its page until
+      // we answer.
+      if (order && !order.alreadyPaid) {
+        after(() => fulfillPaidOrder(order, session));
+      }
+      return;
+    }
+
+    case "charge.refunded": {
+      // Fires on partial refunds too. Money back for one shirt must not
+      // take away the book in the same order.
+      const charge = event.data.object;
+      if (charge.refunded) await closeOrderForPayment(idOf(charge.payment_intent));
+      return;
+    }
+
+    case "charge.dispute.created":
+      await closeOrderForPayment(idOf(event.data.object.payment_intent));
+      return;
+
+    case "charge.dispute.closed": {
+      const dispute = event.data.object;
+      if (dispute.status !== "won" && dispute.status !== "warning_closed") return;
+      // We may have refunded them while the dispute was open. Then it stays closed.
+      const chargeId = idOf(dispute.charge);
+      if (chargeId && (await getStripe().charges.retrieve(chargeId)).refunded) return;
+      await reopenOrderForPayment(idOf(dispute.payment_intent));
+      return;
+    }
+  }
+}
+
+/** Stripe sends either an id or the whole object. */
+function idOf(ref: string | { id: string } | null): string | null {
+  return typeof ref === "string" ? ref : ref?.id ?? null;
 }

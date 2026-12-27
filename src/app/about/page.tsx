@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getAllPosts } from "../blog/posts";
+import { currentYear } from "@/utils/dates";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -7,7 +9,9 @@ export const metadata: Metadata = {
   description: "What we are, why we exist, and what we're not apologizing for. Anti-establishment tools rooted in ancient knowledge.",
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const hasPosts = (await getAllPosts()).length > 0;
+
   return (
     <main className={styles.main}>
       {/* Content */}
@@ -18,7 +22,7 @@ export default function AboutPage() {
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>What is this</h2>
           <p>
-            It&apos;s 2026. And if you haven&apos;t noticed yet, the world has
+            It&apos;s {currentYear()}. And if you haven&apos;t noticed yet, the world has
             lost its fucking collective mind. But can you blame us? We&apos;re
             under constant attack from all but confirmed non-human entities
             controlling the &quot;elite&quot; class, who apparently legitimately
@@ -38,13 +42,16 @@ export default function AboutPage() {
             Everyone&apos;s screaming past each other. Left vs. right, atheist
             vs. Christian, science vs. New Age. And nobody&apos;s asking why
             every answer is a binary. As above, so below.{" "}
-            {/* Was hard-linked to /blog/truth-isnt-linear, which is unpublished
-                and therefore 404s. Pointed at the Observations index so this
-                page stays fully static (no DB read on /about). Repoint it at
-                the post once it is published. */}
-            <Link href="/blog" className={styles.inlineLink}>
-              Truth isn&apos;t absolute.
-            </Link>
+            {/* Meant for /blog/truth-isnt-linear, which isn't published yet.
+                It's plain words until any post is out, then it opens
+                Observations. Repoint it at the post once that one is live. */}
+            {hasPosts ? (
+              <Link href="/blog" className={styles.inlineLink}>
+                Truth isn&apos;t absolute.
+              </Link>
+            ) : (
+              "Truth isn't absolute."
+            )}
           </p>
           <p>
             &quot;Gno&quot; comes from Gnosis. Ancient Greek for knowledge. Not

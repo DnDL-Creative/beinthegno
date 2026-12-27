@@ -36,6 +36,7 @@
 .input {
   flex: 1 1 12rem;
   min-width: 0;
+  min-height: 44px;
   font-family: var(--font-body);
   font-size: var(--text-sm);
   padding: 0.6rem 0.85rem;
@@ -55,6 +56,7 @@
   font-size: var(--text-xs);
   letter-spacing: 0.1em;
   text-transform: lowercase;
+  min-height: 44px;
   padding: 0.6rem 1.1rem;
   color: var(--color-vellum, #f4f0e8);
   background: var(--color-copper);

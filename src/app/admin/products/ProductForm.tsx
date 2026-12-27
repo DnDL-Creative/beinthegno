@@ -151,10 +151,13 @@ export function ProductForm({
   product,
   assets: initialAssets,
   collections,
+  privateStorage = true,
 }: {
   product: ItgProductRow | null;
   assets: ItgProductAssetRow[];
   collections: Collection[];
+  /** False while paid files would land in the public bucket. */
+  privateStorage?: boolean;
 }) {
   const router = useRouter();
   const isEdit = Boolean(product);
@@ -850,9 +853,10 @@ export function ProductForm({
             </div>
             <p className={form.help}>
               physical goods check out through Stripe (shipping collected at
-              checkout) and are printed &amp; shipped by Printify. Until
-              PRINTIFY_API_TOKEN is set, paid orders are logged for manual
-              fulfillment from the Printify dashboard.
+              checkout). once the Brevo key and sender address are set, every
+              paid order is emailed to dm@beinthegno.com with the size, color
+              and address. until Printify has an item number for each size and
+              color, you place the print order yourself.
             </p>
           </section>
         )}
@@ -867,6 +871,12 @@ export function ProductForm({
           {/* paid deliverables */}
           <div className={form.uploadBlock}>
             <span className={form.uploadBlockTitle}>paid deliverables</span>
+            {!privateStorage && (
+              <p className={form.help}>
+                private storage isn&apos;t set up yet, so a paid file uploaded
+                now gets a web address that anyone who has it can open.
+              </p>
+            )}
             <div className={form.field}>
               <label className={form.label}>label (optional)</label>
               <input

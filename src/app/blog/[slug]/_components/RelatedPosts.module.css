@@ -168,6 +168,20 @@
 }
 
 @media (max-width: 640px) {
+  /* a thumb needs 44px */
+  .controlsRow {
+    flex-wrap: wrap;
+  }
+
+  .playBtn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .sortPill {
+    min-height: 44px;
+  }
+
   .cardLink {
     flex: 0 0 240px;
   }

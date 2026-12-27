@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 .main {
-  min-height: 100dvh;
+  min-height: 100vh;
   background: var(--background);
   padding-bottom: var(--space-16);
 }

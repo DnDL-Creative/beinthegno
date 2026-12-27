@@ -1,19 +1,25 @@
 import type { Metadata } from "next";
-import { getFulfilledOrder, type OrderFile } from "@/lib/orders";
+import { getFulfilledOrder, orderNumber, type FulfilledOrder, type OrderFile } from "@/lib/orders";
+import { SHOP_EMAIL } from "@/lib/constants";
+import { formatPrice } from "@/utils/formatPrice";
 import comingSoon from "../../coming-soon.module.css";
 import styles from "./page.module.css";
 
 /* ═══════════════════════════════════════════════════════════════════
-   Downloads — tokenized delivery page for a paid digital order.
-   Files are grouped by product; each row links to the streaming
-   /api/download/[token] endpoint. Never indexed.
+   Order page — tokenized, for any paid order. Always shows the order
+   number and what was bought. Files, when there are any, are grouped by
+   product; each row links to the streaming /api/download/[token]
+   endpoint. Never indexed.
    ═══════════════════════════════════════════════════════════════════ */
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Your Downloads",
+  title: "Your Order",
   robots: { index: false, follow: false },
+  // The address of this page is the key to the files, so links out of it
+  // only say which site they came from.
+  referrer: "strict-origin",
 };
 
 type Params = Promise<{ token: string }>;
@@ -51,7 +57,28 @@ function readableDate(iso: string | null): string {
 
 export default async function DownloadPage({ params }: { params: Params }) {
   const { token } = await params;
-  const fulfilled = await getFulfilledOrder(token);
+
+  let fulfilled: FulfilledOrder | null;
+  try {
+    fulfilled = await getFulfilledOrder(token);
+  } catch (e) {
+    console.error("[intheGno] Order page couldn't load:", e);
+    return (
+      <main className={comingSoon.main}>
+        <div className={comingSoon.content}>
+          <h1 className={comingSoon.title}>
+            inthe<span className={comingSoon.accent}>Gno</span>
+          </h1>
+          <p className={comingSoon.message}>
+            we couldn&apos;t open your order just now, but it&apos;s safe.
+          </p>
+          <a href={`/downloads/${encodeURIComponent(token)}`} className={comingSoon.retry}>
+            try again
+          </a>
+        </div>
+      </main>
+    );
+  }
 
   if (!fulfilled) {
     return (
@@ -71,7 +98,13 @@ export default async function DownloadPage({ params }: { params: Params }) {
     );
   }
 
-  const { order, files } = fulfilled;
+  const { order, items, files } = fulfilled;
+  const money = (amount: number) =>
+    formatPrice({ amount: String(amount), currencyCode: order.currency || "USD" });
+  // Shipping is the only thing checkout ever adds to the items.
+  const shipping =
+    Number(order.amount_total) -
+    items.reduce((sum, item) => sum + Number(item.unit_amount) * item.quantity, 0);
 
   // Group files by product title, preserving first-seen order.
   const groups: Array<{ title: string; files: OrderFile[] }> = [];
@@ -91,19 +124,45 @@ export default async function DownloadPage({ params }: { params: Params }) {
     <main className={styles.main}>
       <header className={styles.header}>
         <h1>
-          inthe<span className={styles.accent}>Gno</span> your downloads
+          inthe<span className={styles.accent}>Gno</span>{" "}
+          {files.length > 0 ? "your downloads" : "order confirmed"}
         </h1>
-        <p className={styles.subtitle}>thank you — these are yours to keep.</p>
+        <p className={styles.subtitle}>
+          {files.length > 0
+            ? "thank you, these are yours to keep."
+            : "thank you, your payment went through."}
+        </p>
       </header>
 
-      {groups.length === 0 ? (
-        <p className={styles.empty}>
-          your order is confirmed — a receipt is on its way to your inbox.
-          {fulfilled.files.length === 0
-            ? " physical items ship soon."
-            : " digital files are being prepared — refresh in a moment."}
+      <section className={styles.order} aria-label="Your order">
+        <h2 className={styles.groupTitle}>order {orderNumber(order.id)}</h2>
+        <ul className={styles.itemList}>
+          {items.map((item) => (
+            <li key={item.id} className={styles.itemRow}>
+              <span>
+                {item.quantity} x {item.title}
+              </span>
+              <span>{money(Number(item.unit_amount) * item.quantity)}</span>
+            </li>
+          ))}
+          {shipping >= 0.01 && (
+            <li className={styles.itemRow}>
+              <span>shipping</span>
+              <span>{money(shipping)}</span>
+            </li>
+          )}
+          <li className={styles.itemRow}>
+            <span>total paid</span>
+            <span>{money(Number(order.amount_total))}</span>
+          </li>
+        </ul>
+        <p className={styles.fileMeta}>
+          questions? write to <a href={`mailto:${SHOP_EMAIL}`}>{SHOP_EMAIL}</a> with your order
+          number.
         </p>
-      ) : (
+      </section>
+
+      {groups.length > 0 && (
         <div className={styles.groups}>
           {groups.map((group) => (
             <section key={group.title} className={styles.group}>
@@ -140,8 +199,8 @@ export default async function DownloadPage({ params }: { params: Params }) {
 
       {files.length > 0 && (
         <p className={styles.footer}>
-          links stay live until {readableDate(order.expires_at)} — download and
-          keep forever.
+          links stay live until {readableDate(order.expires_at)}. download your files before then
+          and they&apos;re yours forever.
         </p>
       )}
     </main>

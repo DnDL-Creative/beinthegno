@@ -294,8 +294,19 @@ body {
   font-family: var(--font-body);
   font-size: var(--text-base);
   line-height: var(--leading-normal);
-  min-height: 100dvh;
+  min-height: 100vh;
   overflow-x: hidden;
+}
+
+/* An iPhone zooms the whole page in when a tapped field's text is under 16px,
+   and it stays zoomed. Every field sits under a class of its own, hence the
+   !important. */
+@media (max-width: 768px), (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 /* ── TYPOGRAPHY BASE — Quiet Manuscript ──────────────────────────── */

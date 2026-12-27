@@ -39,8 +39,14 @@ export function FreeSessionCapture({ handle }: { handle: string }) {
         setMessage(data.error || "Something went wrong. Try again.");
         return;
       }
+      // Our own words: the newsletter's "you're already on the list" reads
+      // like nothing was saved.
       setState("done");
-      setMessage(data.message || "Check your inbox.");
+      setMessage(
+        SESSION_READY
+          ? "Check your inbox."
+          : "You're on the list, and we'll email you when the session is ready."
+      );
     } catch {
       setState("error");
       setMessage("Something went wrong. Try again.");

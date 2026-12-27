@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 .main {
-  min-height: 100dvh;
+  min-height: 100vh;
   background: var(--background);
   padding: var(--space-8) var(--space-6) var(--space-16);
   max-width: 720px;
@@ -34,6 +34,38 @@
 
 .accent {
   color: var(--title-accent-color);
+}
+
+/* ── WHAT WAS BOUGHT ─────────────────────────────────────────────── */
+
+.order {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-10);
+}
+
+.itemList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.itemRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--tagline-font-weight);
+  color: var(--foreground);
+}
+
+/* a taller tap area; the line itself stays put */
+.order a {
+  padding: 1rem 0;
 }
 
 /* ── GROUPS ──────────────────────────────────────────────────────── */
@@ -134,15 +166,7 @@
   text-decoration: none;
 }
 
-/* ── EMPTY / FOOTER ──────────────────────────────────────────────── */
-
-.empty {
-  font-family: var(--font-body);
-  font-size: var(--text-base);
-  font-weight: var(--tagline-font-weight);
-  color: var(--foreground);
-  line-height: 1.6;
-}
+/* ── FOOTER ──────────────────────────────────────────────── */
 
 .footer {
   margin-top: var(--space-10);
@@ -172,6 +196,8 @@
 
   .download {
     align-self: stretch;
-    text-align: center;
+    display: grid;
+    place-items: center;
+    min-height: 44px;
   }
 }

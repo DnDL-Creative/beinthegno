@@ -1,25 +1,29 @@
 /* ═══════════════════════════════════════════════════════════════════
    Cloudflare R2 — media + digital goods storage. Server-side only.
 
-   Bucket layout (single `inthegno` bucket, public custom domain
-   media.beinthegno.com):
-     products/…   public product images        → served via public URL
-     previews/…   public sample audio/text     → served via public URL
-     digital/…    paid deliverables under unguessable uuid prefixes
-                  → served ONLY via short-lived presigned GET urls
-                    from /api/download/[token]
+   Bucket layout:
+     inthegno (public, media.beinthegno.com)
+       products/…   product images          → served via public URL
+       previews/…   sample audio/text       → served via public URL
+     R2_PRIVATE_BUCKET (no public address)
+       digital/…    paid deliverables       → served ONLY via one-hour
+                    signed links from /api/download/[token]
 
    Matches the DnDL house R2 convention (cinesonic, danielnotdaylewis):
    R2_PUBLIC_BUCKET + R2_PRIVATE_BUCKET + bare R2_PUBLIC_DOMAIN.
-   If you create a dedicated private bucket for deliverables, set
-   R2_PRIVATE_BUCKET=inthegno-private and nothing else changes; until
-   then deliverables fall back to the public bucket's digital/ prefix.
+
+   UNTIL R2_PRIVATE_BUCKET IS SET, paid files go in the public bucket's
+   digital/ folder. The signed link shows the file's path there, and that
+   same path works forever on media.beinthegno.com. So set the private
+   bucket BEFORE the first paid upload (steps in LAUNCH.md). Setting it
+   later is safe too: files already in the public bucket keep downloading.
    ═══════════════════════════════════════════════════════════════════ */
 
 import {
   S3Client,
   PutObjectCommand,
   GetObjectCommand,
+  HeadObjectCommand,
   DeleteObjectCommand,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
@@ -30,6 +34,15 @@ export const R2_PUBLIC_BUCKET = process.env.R2_PUBLIC_BUCKET || "inthegno";
 /** Paid digital deliverables. Falls back to the public bucket (under the
  *  unguessable digital/ prefix) when no dedicated private bucket exists. */
 export const R2_PRIVATE_BUCKET = process.env.R2_PRIVATE_BUCKET || R2_PUBLIC_BUCKET;
+
+/** Every place a paid file can be: the private bucket, then the public one
+ *  for anything uploaded before the private bucket existed. */
+const DIGITAL_BUCKETS = [...new Set([R2_PRIVATE_BUCKET, R2_PUBLIC_BUCKET])];
+
+/** True once paid files have a bucket of their own, with no public address. */
+export function isPrivateStorageConfigured(): boolean {
+  return isR2Configured() && R2_PRIVATE_BUCKET !== R2_PUBLIC_BUCKET;
+}
 
 /** Bare custom domain per house convention; tolerate a full URL or trailing
  *  slash too. https:// is prepended in publicUrl(). */
@@ -122,13 +135,29 @@ export async function presignUpload(
   return getSignedUrl(getClient(), command, { expiresIn: 600 });
 }
 
+/** The bucket holding a paid file. Only asks R2 when there are two to choose
+ *  from; throws when the file is in neither. */
+async function findDigitalBucket(key: string): Promise<string> {
+  if (DIGITAL_BUCKETS.length === 1) return DIGITAL_BUCKETS[0];
+  let lastError: unknown;
+  for (const bucket of DIGITAL_BUCKETS) {
+    try {
+      await getClient().send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+      return bucket;
+    } catch (e) {
+      lastError = e;
+    }
+  }
+  throw lastError;
+}
+
 /** Presigned GET URL for a paid deliverable (1 hour, forces download). */
 export async function presignDownload(
   key: string,
   fileName?: string
 ): Promise<string> {
   const command = new GetObjectCommand({
-    Bucket: R2_PRIVATE_BUCKET,
+    Bucket: await findDigitalBucket(key),
     Key: key,
     ResponseContentDisposition: fileName
       ? `attachment; filename="${fileName.replace(/"/g, "")}"`
@@ -137,8 +166,15 @@ export async function presignDownload(
   return getSignedUrl(getClient(), command, { expiresIn: 3600 });
 }
 
-/** Delete an object (used when removing assets in the CMS). */
+/** Delete an object (used when removing assets in the CMS). A paid file is
+ *  removed from both buckets, so an early upload never stays public. */
 export async function deleteObject(key: string, scope: "public" | "digital"): Promise<void> {
-  const bucket = scope === "digital" ? R2_PRIVATE_BUCKET : R2_PUBLIC_BUCKET;
-  await getClient().send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+  const buckets = scope === "digital" ? DIGITAL_BUCKETS : [R2_PUBLIC_BUCKET];
+  const results = await Promise.allSettled(
+    buckets.map((bucket) =>
+      getClient().send(new DeleteObjectCommand({ Bucket: bucket, Key: key }))
+    )
+  );
+  const failed = results.find((r) => r.status === "rejected");
+  if (failed) throw failed.reason;
 }

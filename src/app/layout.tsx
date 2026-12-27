@@ -6,6 +6,8 @@ import { SiteNav } from "@/components/layout/SiteNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ServiceWorkerRegistrar } from "@/components/pwa/ServiceWorkerRegistrar";
 import TawkChat from "@/components/TawkChat";
+import { SITE_DESCRIPTION } from "@/lib/constants";
+import { shareCard } from "@/lib/share-card";
 import "./globals.css";
 
 /* ── FONT LOADING ────────────────────────────────────────────────── */
@@ -61,35 +63,9 @@ export const metadata: Metadata = {
     default: "intheGno — Stay Grounded",
     template: "%s | intheGno",
   },
-  description:
-    "Tools for the spiritually autonomous. Copper, orgone, EMF protection, and apparel for those who question everything.",
+  description: SITE_DESCRIPTION,
   metadataBase: new URL("https://beinthegno.com"),
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "https://beinthegno.com",
-    siteName: "intheGno",
-    title: "intheGno — Stay Grounded",
-    description:
-      "Tools for the spiritually autonomous. Copper, orgone, EMF protection, and apparel for those who question everything.",
-    images: [
-      {
-        url: "https://media.beinthegno.com/branding/og-default.png",
-        width: 1200,
-        height: 630,
-        alt: "intheGno — Stay Grounded",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "intheGno — Stay Grounded",
-    description:
-      "Tools for the spiritually autonomous. Copper, orgone, EMF protection, and apparel.",
-    images: [
-      "https://media.beinthegno.com/branding/og-default.png",
-    ],
-  },
+  ...shareCard({ title: "intheGno — Stay Grounded", description: SITE_DESCRIPTION }),
   robots: {
     index: true,
     follow: true,

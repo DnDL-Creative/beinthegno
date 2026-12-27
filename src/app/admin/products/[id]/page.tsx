@@ -4,6 +4,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import type { ItgProductRow, ItgProductAssetRow, ItgCollectionRow } from "@/types/database";
 import { ProductForm } from "../ProductForm";
 import { requireAdminPage } from "@/lib/auth";
+import { isPrivateStorageConfigured } from "@/lib/r2";
 
 /* ═══════════════════════════════════════════════════════════════════
    Edit Product — fetches the product row, its assets, and all
@@ -59,6 +60,7 @@ export default async function EditProductPage({
         slug: c.slug,
         title: c.title,
       }))}
+      privateStorage={isPrivateStorageConfigured()}
     />
   );
 }

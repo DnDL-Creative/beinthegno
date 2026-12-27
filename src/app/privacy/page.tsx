@@ -13,7 +13,7 @@ export default function PrivacyPage() {
     <main className={styles.main}>
       <div className={styles.content}>
         <h1 className={styles.title}>Privacy Policy</h1>
-        <p className={styles.updated}>Last updated: June 11, 2026</p>
+        <p className={styles.updated}>Last updated: December 26, 2026</p>
 
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>Who we are</h2>
@@ -38,13 +38,18 @@ export default function PrivacyPage() {
               links, and fulfillment updates.
             </li>
             <li>
+              <strong>Shipping address.</strong> If you buy something we have to
+              mail, Stripe collects your address at checkout and passes it to us
+              so we can send your order.
+            </li>
+            <li>
               <strong>Newsletter email.</strong> If you sign up for the
               newsletter, we store that email so we can send you the occasional
               observation. Nothing more.
             </li>
             <li>
               <strong>A cart cookie.</strong> A single functional cookie,{" "}
-              <code>itg_cart_id</code>, remembers your cart between page loads.
+              <code>itg_cart</code>, remembers your cart between page loads.
               That is its entire purpose.
             </li>
             <li>
@@ -86,7 +91,13 @@ export default function PrivacyPage() {
               <strong>Vercel</strong> — hosting for this website.
             </li>
             <li>
-              <strong>Brevo</strong> — sending the newsletter.
+              <strong>Brevo</strong>: sends the newsletter and the emails about
+              your order.
+            </li>
+            <li>
+              <strong>tawk.to</strong>: the live chat box, which only loads if
+              you accept cookies. It can see which shop pages you visit and
+              anything you type into the chat.
             </li>
           </ul>
         </section>

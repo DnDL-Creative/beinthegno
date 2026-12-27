@@ -57,20 +57,33 @@ blank simply stays dormant — the site runs fine, those features just show
 # dashboard.stripe.com → Developers → API keys (use the secret key)
 STRIPE_SECRET_KEY=
 # Developers → Webhooks → add endpoint
-#   https://www.beinthegno.com/api/webhooks/stripe  (event: checkout.session.completed)
+#   https://www.beinthegno.com/api/webhooks/stripe
+#   Tick these five events:
+#     checkout.session.completed                 (someone paid)
+#     checkout.session.async_payment_succeeded   (a bank payment cleared later)
+#     charge.refunded                            (closes the order's page and downloads)
+#     charge.dispute.created                     (closes them too)
+#     charge.dispute.closed                      (reopens them if we win)
 #   Keep the www: without it the address redirects, and Stripe counts that
 #   as a failed delivery. Payload format: Snapshot (the code can't read Thin).
 STRIPE_WEBHOOK_SECRET=
 
-# ── BREVO (newsletter) ──
+# ── BREVO (newsletter + order emails) ──
 # the API key, then the number of the list new signups should join
 BREVO_API_KEY=
 BREVO_LIST_ID=
+# The sender, on a domain authenticated in Brevo: intheGno <dm@beinthegno.com>
+# WITHOUT THIS AND THE API KEY NO ORDER EMAIL GOES OUT: buyers get no download
+# link by email, and nobody is told about a shirt to print. /admin shows
+# "order emails" as live once both are set.
+EMAIL_FROM=
 
 # ── PRINTIFY (apparel print-on-demand — OPTIONAL) ──
 # Physical orders work without this: Stripe collects payment + shipping
-# address, and paid orders are logged for manual fulfillment from the
-# Printify dashboard. Set these to auto-submit print orders later.
+# address, and every paid order is emailed to dm@beinthegno.com with the
+# size, color, address and a link to the payment, so you can place the
+# print order yourself. Leave these blank until Printify's item numbers are
+# saved on the products (§3).
 # printify.com → Settings → Connections → API → generate token + shop id.
 PRINTIFY_API_TOKEN=
 PRINTIFY_SHOP_ID=
@@ -91,7 +104,21 @@ Variables**, then redeploy.
 1. Create a free Stripe account, grab the secret key (§2). No monthly fee.
 2. Add the webhook endpoint (§2). (Dev works without it — the success page
    self-confirms the payment — but production should have the webhook.)
-3. Once `STRIPE_SECRET_KEY` is set, every active product becomes buyable,
+   Refunds and disputes reach the shop ONLY through the webhook.
+3. Stripe → Settings → Customer emails → turn on "Successful payments", so
+   the buyer also gets Stripe's own receipt.
+4. Stripe → Settings → Personal details → Communication preferences → turn on
+   the email for successful payments, so Stripe tells YOU about every sale
+   too. This is the backup: the shop's own order email is sent once, and if
+   Brevo turns it down it is not sent again. The order is still in Stripe.
+5. **Books: keep the badge on "coming soon" until every file is up.** One
+   uploaded file is enough to put a book on sale, so a buyer could pay for an
+   ebook, an audiobook and three sessions and get one PDF.
+   `sql/2026-12-26_books_coming_soon.sql` sets the badge on all four at once.
+   When a book is complete, type its old badge back in:
+   The Sovereign Trilogy "best value", GLP-Run "start here", The Sovereign
+   Architect "the capstone", Controlled Chaos (none).
+6. Once `STRIPE_SECRET_KEY` is set, every active product becomes buyable,
    except anything whose badge says "coming soon". Checkout refuses those, so
    clear the badge in `/admin/products` to put one on sale:
    - **Digital** (courses/scripts): in `/admin/products` → **Files** →
@@ -102,34 +129,64 @@ Variables**, then redeploy.
      Stripe cart; shipping address is collected at checkout.
 
 ### Printify (apparel fulfillment — optional)
-1. **Manual to start (no key):** when a physical order is paid, it's logged
-   and you create the print order in the Printify dashboard yourself
-   (Stripe holds the buyer's shipping address). Fine at low volume.
-2. **Automate later:** set `PRINTIFY_API_TOKEN` + `PRINTIFY_SHOP_ID`
-   (printify.com → Settings → Connections → API) and paid orders auto-submit
-   to Printify via the Stripe webhook. No lock-in — swap providers by editing
-   one fulfillment call (`src/lib/printify.ts`).
+1. **Manual to start (no key):** when a physical order is paid, dm@beinthegno.com
+   gets an email with the items, size, color, address and a link to the payment
+   in Stripe, and you create the print order in the Printify dashboard yourself.
+   Fine at low volume.
+2. **Automating it is not finished.** The two Printify keys alone change
+   nothing: an order only goes over by itself when every size and color in it
+   has its own Printify item number saved on the product, and there is no
+   screen for typing those in yet. Until then the email says to place it by
+   hand. The call itself also needs a test order against a real Printify shop
+   (`src/lib/printify.ts`).
 
-### Cloudflare R2 (already done — nothing to get)
+### Cloudflare R2 (pictures: done. Paid files: one step left)
 The omni R2 key shared across your DnDL repos is already in `.env.local`,
 public bucket `inthegno` exists, and files serve from `media.beinthegno.com`
 (house convention: `R2_PUBLIC_BUCKET` + `R2_PUBLIC_DOMAIN`, matching
 cinesonic/danielnotdaylewis). Image and file uploads work the moment you log
 into `/admin`.
 
-**Optional hardening for paid downloads:** today, paid meditation files live
-in the public `inthegno` bucket under an unguessable `digital/<uuid>/` path
-and are only ever handed out via 1-hour presigned links. If you want them in
-a *truly* private bucket (like `cinesonic-private`), create an
-`inthegno-private` bucket in the Cloudflare dashboard (R2 → Create bucket —
-the API key can't create buckets, only you can), then uncomment
-`R2_PRIVATE_BUCKET=inthegno-private` in `.env.local`. Zero code change; new
-uploads route there automatically.
+**Do this before the first paid file goes up.** Until then a paid file lands
+in the public `inthegno` bucket, and every buyer's download link shows a path
+that works forever on media.beinthegno.com, with no order needed. The admin
+dashboard shows "private storage (paid files)" as live once this is done.
+
+1. Cloudflare dashboard → R2 object storage → **Create bucket**. Name it
+   `inthegno-private`. Buckets start out private, so don't add a custom domain
+   or turn on public access.
+2. Open that bucket → **Settings** → **CORS Policy** → **Add CORS policy** →
+   **JSON** tab → paste this → **Save**. Without it every paid upload fails,
+   because the admin page sends files straight to storage:
+   ```json
+   [
+     {
+       "AllowedOrigins": ["https://www.beinthegno.com"],
+       "AllowedMethods": ["PUT"],
+       "AllowedHeaders": ["Content-Type"],
+       "MaxAgeSeconds": 3600
+     }
+   ]
+   ```
+3. R2 object storage → **Overview** → **Manage** next to **API Tokens**. The
+   token this site uses is limited to certain buckets, so add
+   `inthegno-private` to its list with Object Read & Write. Don't roll the
+   token: that changes its secret for every site that shares it.
+4. Vercel → project `gnothyself` → Settings → Environment Variables → add
+   `R2_PRIVATE_BUCKET` = `inthegno-private` for Production, then redeploy.
+5. Upload one paid file in the admin and download it once from a test order.
+
+Nothing breaks on either side of the switch. New paid files go to the private
+bucket, and anything uploaded earlier keeps downloading from the public one.
+Those early files stay public until you delete and re-upload them in the admin.
 
 ### Brevo (newsletter)
 1. Add the API key and the list number (§2).
 2. Signups already save to Supabase (`itg_subscribers`) even before the key
    exists. The key just adds them to the Brevo list too.
+3. Order emails (one to you and one to the buyer, per order) go through
+   Brevo as well and also need `EMAIL_FROM`. The free plan stops at 300 emails
+   a day across everything.
 
 ---
 

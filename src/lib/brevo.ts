@@ -9,7 +9,11 @@ const API = "https://api.brevo.com/v3";
 
 type Addresses = string | string[];
 type Address = { email: string; name?: string };
-export type EmailResult = { data: { id: string } | null; error: { message: string } | null };
+/** `status` is Brevo's answer code. It's missing when Brevo never answered. */
+export type EmailResult = {
+  data: { id: string } | null;
+  error: { message: string; status?: number } | null;
+};
 
 export type SendEmail = {
   from: string;
@@ -51,7 +55,12 @@ async function post(path: string, body: unknown): Promise<EmailResult> {
       id?: number;
       message?: string;
     };
-    if (!res.ok) return { data: null, error: { message: json.message || `Brevo answered ${res.status}.` } };
+    if (!res.ok) {
+      return {
+        data: null,
+        error: { message: json.message || `Brevo answered ${res.status}.`, status: res.status },
+      };
+    }
     return { data: { id: String(json.messageId ?? json.messageIds?.[0] ?? json.id ?? "") }, error: null };
   } catch (e) {
     return { data: null, error: { message: e instanceof Error ? e.message : "Email request failed." } };

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getCollections, getCollectionWithProducts, slugMatches } from "@/lib/catalog";
 import { ProductCard, ProductTile, MadeToOrder, TrilogyGrid } from "@/components/shop";
 import { PipeFrame } from "@/components/ui/PipeFrame/PipeFrame";
+import { shareCard } from "@/lib/share-card";
 import comingSoon from "../coming-soon.module.css";
 import styles from "./page.module.css";
 
@@ -29,10 +30,15 @@ export async function generateMetadata({
   const result = await getCollectionWithProducts(slug);
   if (!result) return { title: "Not Found" };
 
-  const { collection } = result;
+  const { collection, products } = result;
+  const title = collection.seoTitle || collection.title;
+  const description = collection.seoDescription || collection.description;
   return {
-    title: collection.seoTitle || collection.title,
-    description: collection.seoDescription || collection.description,
+    title,
+    description,
+    ...shareCard({ title, description }),
+    // Nothing in it yet, so keep it out of search results until there is.
+    ...(products.length === 0 ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
@@ -59,7 +65,6 @@ export default async function CollectionPage({ params }: { params: Params }) {
               <span className={styles.comingSoonBadge}>{collection.badge}</span>
             </PipeFrame>
           )}
-          <MadeToOrder collectionSlug={collection.slug} className={styles.madeToOrder} />
         </div>
       </main>
     );

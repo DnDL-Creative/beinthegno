@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { draftMode } from "next/headers";
 import parse from "html-react-parser";
 import { PipeFrame } from "@/components/ui/PipeFrame/PipeFrame";
+import { getMenuProducts } from "@/lib/catalog";
+import { shareCard } from "@/lib/share-card";
 import { getPost, getAllSlugs, getAllPosts } from "../posts";
 import { processShortcodes } from "../processShortcodes";
 import { richReplace } from "./_components/richReplace";
@@ -36,17 +38,19 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = await getPost(slug);
   if (!post) return { title: "Not Found" };
+  const title = post.seoTitle || stripInlineMarkup(post.title);
+  const description = post.metaDescription || stripInlineMarkup(post.subtitle);
   return {
-    title: post.seoTitle || stripInlineMarkup(post.title),
-    description: post.metaDescription || stripInlineMarkup(post.subtitle),
-    openGraph: {
-      title: post.seoTitle || stripInlineMarkup(post.title),
-      description: post.metaDescription || stripInlineMarkup(post.subtitle),
+    title,
+    description,
+    ...shareCard({
+      title,
+      description,
       type: "article",
-      ...(post.heroImage && {
-        images: [{ url: post.heroImage, width: 1200, height: 630, alt: post.heroImageAlt || stripInlineMarkup(post.title) }],
-      }),
-    },
+      image: post.heroImage
+        ? { url: post.heroImage, width: 1200, height: 630, alt: post.heroImageAlt || stripInlineMarkup(post.title) }
+        : undefined,
+    }),
   };
 }
 
@@ -66,7 +70,11 @@ export default async function BlogPostPage({
   // call it a "draft" when this post is actually unpublished.
   const { isEnabled: isDraft } = await draftMode();
 
-  const allPosts = await getAllPosts();
+  const [allPosts, products] = await Promise.all([getAllPosts(), getMenuProducts()]);
+  // The cards never show a post's body, so don't send every body to the phone.
+  const otherPosts = allPosts
+    .filter((p) => p.slug !== slug)
+    .map((p) => ({ ...p, content: "" }));
 
   return (
     <main className={styles.main}>
@@ -232,16 +240,33 @@ export default async function BlogPostPage({
       </article>
 
       {/* ── STAY GROUNDED — LATEST RELEASES ───────────────────── */}
-      <section className={styles.carouselSection}>
-        <h2 className={styles.carouselHeading}>Stay Grounded</h2>
-        <ProductCarousel />
-      </section>
+      {products.length > 0 && (
+        <section className={styles.carouselSection}>
+          <h2 className={styles.carouselHeading}>Stay Grounded</h2>
+          <ProductCarousel
+            products={products.map((p) => ({
+              handle: p.handle,
+              title: p.title,
+              productType: p.productType,
+              price: p.price,
+              currency: p.currency,
+              badge: p.badge,
+              createdAt: p.createdAt,
+              collectionSlug: p.collectionSlug,
+              collectionNavLabel: p.collectionNavLabel,
+              image: p.images[0] ?? null,
+            }))}
+          />
+        </section>
+      )}
 
       {/* ── RELATED POSTS CAROUSEL ──────────────────────────────── */}
-      <section className={styles.carouselSection}>
-        <h2 className={styles.carouselHeading}>More Observations</h2>
-        <RelatedPosts currentSlug={slug} allPosts={allPosts} />
-      </section>
+      {otherPosts.length > 0 && (
+        <section className={styles.carouselSection}>
+          <h2 className={styles.carouselHeading}>More Observations</h2>
+          <RelatedPosts currentSlug={slug} allPosts={otherPosts} />
+        </section>
+      )}
     </main>
   );
 }

@@ -40,6 +40,9 @@ export function MobileNav({ items }: { items: NavItem[] }) {
 
   return (
     <div className={styles.root}>
+      {/* Always in sight, so nobody forgets they were buying something. */}
+      <CartLink className={styles.barCart} />
+
       {/* Hamburger — OPENS ONLY. Top-right, its own button, never a toggle. */}
       <button
         type="button"

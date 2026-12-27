@@ -7,10 +7,6 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "media.beinthegno.com",
       },
-      {
-        protocol: "https",
-        hostname: "cdn.shopify.com",
-      },
     ],
   },
   // The Heal & Succeed collection was rebranded to intheGno Innerwork

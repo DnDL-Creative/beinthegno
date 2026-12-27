@@ -86,10 +86,21 @@ function redirectWithCookies(
   return redirect;
 }
 
-/** Only allow internal, single-leading-slash paths as a redirect target. */
+/**
+ * Where a signed-in visitor to /login goes. Admin pages only, the same rule as
+ * LoginForm. The address is read the way a browser reads it, because
+ * "/\site.com" and "/.//site.com" look like ours and open someone else's site.
+ */
 function sanitizeNext(next: string | null): string {
-  if (next && next.startsWith("/") && !next.startsWith("//")) {
-    return next;
+  if (!next) return "/admin";
+  try {
+    const here = "https://here.invalid";
+    const { origin, pathname } = new URL(next, here);
+    if (origin === here && (pathname === "/admin" || pathname.startsWith("/admin/"))) {
+      return pathname;
+    }
+  } catch {
+    /* not an address at all */
   }
   return "/admin";
 }

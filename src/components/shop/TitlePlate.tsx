@@ -18,7 +18,11 @@ function split(title: string): { ink: string; copper: string; rest: string } {
   return { ink: main.slice(0, at), copper: main.slice(at), rest };
 }
 
-export function TitlePlate({ product }: { product: CatalogProduct }) {
+export function TitlePlate({
+  product,
+}: {
+  product: Pick<CatalogProduct, "title" | "productType">;
+}) {
   const { ink, copper, rest } = split(product.title);
   const isBook = product.productType === "digital" || product.productType === "bundle";
 

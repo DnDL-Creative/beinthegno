@@ -165,6 +165,11 @@
     flex-direction: column;
   }
 
+  .input,
+  .submit {
+    min-height: 44px;
+  }
+
   .submit {
     width: 100%;
   }

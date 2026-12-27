@@ -72,6 +72,7 @@ export type CatalogProduct = {
   sortOrder: number;
   seoTitle: string;
   seoDescription: string;
+  createdAt: string;
   metadata: Record<string, unknown>;
   /** Preview assets (public samples). Deliverables are counted, not listed. */
   previewAssets: CatalogAsset[];

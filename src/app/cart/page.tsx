@@ -19,6 +19,33 @@ export const metadata: Metadata = {
 export default async function CartPage() {
   const cart = await getCart();
 
+  // Something couldn't be read. Say so, and don't offer checkout for the rest.
+  if (cart.incomplete) {
+    return (
+      <main className={comingSoon.main}>
+        <div className={comingSoon.content}>
+          <h1 className={comingSoon.title}>
+            inthe<span className={comingSoon.accent}>Gno</span> Cart
+          </h1>
+          <p className={comingSoon.message}>
+            we couldn&apos;t load your cart just now. everything you added is still in it.
+          </p>
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full reload on purpose */}
+          <a href="/cart" className={comingSoon.retry}>
+            try again
+          </a>
+        </div>
+      </main>
+    );
+  }
+
+  const dropped =
+    cart.dropped === 0
+      ? null
+      : cart.dropped === 1
+        ? "one item in your cart is no longer available, so we took it out."
+        : `${cart.dropped} items in your cart are no longer available, so we took them out.`;
+
   if (cart.lines.length === 0) {
     return (
       <main className={comingSoon.main}>
@@ -26,7 +53,7 @@ export default async function CartPage() {
           <h1 className={comingSoon.title}>
             inthe<span className={comingSoon.accent}>Gno</span> Cart
           </h1>
-          <p className={comingSoon.message}>nothing in the vessel yet.</p>
+          <p className={comingSoon.message}>{dropped ?? "nothing in the vessel yet."}</p>
           <PipeButton href="/innerwork">browse innerwork</PipeButton>
         </div>
       </main>
@@ -40,6 +67,11 @@ export default async function CartPage() {
           inthe<span className={styles.accent}>Gno</span> Cart
         </h1>
       </header>
+      {dropped && (
+        <p className={styles.dropped} role="status">
+          {dropped}
+        </p>
+      )}
       <CartLines cart={cart} />
     </main>
   );

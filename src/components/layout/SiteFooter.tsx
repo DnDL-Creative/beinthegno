@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Newsletter } from "@/components/marketing";
+import { currentYear } from "@/utils/dates";
 import styles from "./SiteFooter.module.css";
 
 export function SiteFooter() {
@@ -18,7 +19,7 @@ export function SiteFooter() {
         <Link href="/contact">Contact</Link>
       </div>
       <p className={styles.footerCopy}>
-        © 2026 intheGno — A DnDL Creative LLC Brand. All Rights Reserved.
+        © {currentYear()} intheGno — A DnDL Creative LLC Brand. All Rights Reserved.
       </p>
     </footer>
   );

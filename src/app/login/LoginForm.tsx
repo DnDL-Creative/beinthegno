@@ -12,10 +12,23 @@ import styles from "./page.module.css";
    server components see the new session cookie.
    ═══════════════════════════════════════════════════════════════════ */
 
+/**
+ * Where to go after signing in. Everything that sends someone here is an admin
+ * page, so nothing else is allowed. The address is read the way the browser
+ * reads it, because "/\site.com" and "/.//site.com" look like ours and aren't.
+ */
 function safeNext(next: string | null): string {
-  return next && next.startsWith("/") && !next.startsWith("//")
-    ? next
-    : "/admin";
+  if (!next) return "/admin";
+  try {
+    const url = new URL(next, window.location.origin);
+    const isAdmin = url.pathname === "/admin" || url.pathname.startsWith("/admin/");
+    if (url.origin === window.location.origin && isAdmin) {
+      return url.pathname + url.search;
+    }
+  } catch {
+    /* not an address at all */
+  }
+  return "/admin";
 }
 
 export function LoginForm() {
@@ -43,6 +56,15 @@ export function LoginForm() {
         setError(signInError.message);
         setLoading(false);
         return;
+      }
+
+      // Tell any other open tab, so the chat there goes away (see TawkChat).
+      try {
+        const channel = new BroadcastChannel("itg-auth");
+        channel.postMessage("signed-in");
+        channel.close();
+      } catch {
+        /* an old browser without this still signs in */
       }
 
       router.push(safeNext(searchParams.get("next")));

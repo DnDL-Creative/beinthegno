@@ -3,9 +3,10 @@
    Server-side only. All-Stripe model: Stripe takes the payment, then
    this submits the print order to Printify.
 
-   Until PRINTIFY_API_TOKEN + PRINTIFY_SHOP_ID are set, fulfillment is a
-   logged no-op (so you can run physical orders manually from the
-   Printify dashboard). Wire the key and orders auto-submit.
+   Orders only go over once PRINTIFY_API_TOKEN + PRINTIFY_SHOP_ID are set
+   AND every size and color in the order has its own number below. Until
+   then lib/orders.ts leaves the order for a person to place, and the email
+   to the shop says so.
 
    Printify variant ids live in itg_products.metadata.printify, e.g.
      { "printify": { "blueprint_id": 5, "print_provider_id": 1,
@@ -53,6 +54,10 @@ export async function createPrintifyOrder(input: {
     return null;
   }
   if (input.lineItems.length === 0) return null;
+  // Item number 0 is "nobody has filled this in", never a shirt.
+  if (input.lineItems.some((l) => !(l.variantId > 0))) {
+    throw new Error(`[intheGno] Order ${input.externalId} has an item with no Printify number.`);
+  }
 
   const res = await fetch(
     `${PRINTIFY_API}/shops/${process.env.PRINTIFY_SHOP_ID}/orders.json`,

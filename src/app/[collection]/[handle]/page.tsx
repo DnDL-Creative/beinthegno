@@ -9,6 +9,7 @@ import { ProductPurchase, MadeToOrder, FreeSessionCapture, TitlePlate } from "@/
 import { PipeFrame } from "@/components/ui/PipeFrame/PipeFrame";
 import { formatPrice } from "@/utils/formatPrice";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/constants";
+import { shareCard } from "@/lib/share-card";
 import styles from "./page.module.css";
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -34,13 +35,12 @@ export async function generateMetadata({
   return {
     title,
     description,
-    // a shared link shows the product itself; without one, the site's card
-    ...(picture
-      ? {
-          openGraph: { title, description, images: [{ url: picture.url, alt: picture.alt || product.title }] },
-          twitter: { card: "summary_large_image", title, description, images: [picture.url] },
-        }
-      : {}),
+    // a shared link names the product, and shows it when there's a photo
+    ...shareCard({
+      title,
+      description,
+      image: picture && { url: picture.url, alt: picture.alt || product.title },
+    }),
   };
 }
 

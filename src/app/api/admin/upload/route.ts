@@ -55,7 +55,16 @@ export async function POST(request: Request) {
 
   const typedScope = scope as "image" | "preview" | "digital";
   const key = buildObjectKey(typedScope, fileName);
-  const uploadUrl = await presignUpload(key, contentType || "", typedScope);
+  let uploadUrl: string;
+  try {
+    uploadUrl = await presignUpload(key, contentType || "", typedScope);
+  } catch (e) {
+    console.error("[intheGno] Presigning an upload failed:", e);
+    return NextResponse.json(
+      { error: "File storage isn't answering. Nothing was uploaded, so try again in a minute." },
+      { status: 503 }
+    );
+  }
 
   return NextResponse.json({
     uploadUrl,

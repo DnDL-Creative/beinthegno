@@ -22,14 +22,27 @@ export function normalizeEmail(raw: string): string | null {
   return EMAIL_RE.test(email) && email.length <= 254 ? email : null;
 }
 
+/** Longest list of places one person's row will hold. */
+const MAX_SOURCES = 500;
+
+/** "footer" plus a new place is "footer,free-session:glp-run". */
+function withSource(saved: string, added: string): string {
+  const places = saved.split(",").filter(Boolean);
+  if (places.includes(added)) return saved;
+  const next = [...places, added].join(",");
+  return next.length <= MAX_SOURCES ? next : saved;
+}
+
 export type SubscribeResult =
   | { ok: true; alreadySubscribed: boolean }
   | { ok: false; error: string };
 
 /**
  * Subscribe an email. Idempotent: re-subscribing an existing address
- * succeeds (and re-activates an unsubscribed one). Stores in Supabase
- * first; Brevo sync is best-effort and never fails the signup.
+ * succeeds (and re-activates an unsubscribed one), and the new place is
+ * added to the ones already on their row, so asking for the free session
+ * after joining in the footer still counts. Stores in Supabase first;
+ * Brevo sync is best-effort and never fails the signup.
  */
 export async function subscribe(
   rawEmail: string,
@@ -40,11 +53,16 @@ export async function subscribe(
 
   const db = createSupabaseAdminClient();
 
-  const { data: existing } = await db
+  const { data: existing, error: readErr } = await db
     .from("itg_subscribers")
-    .select("id, status")
+    .select("id, status, source")
     .eq("email", email)
-    .maybeSingle<{ id: string; status: string }>();
+    .maybeSingle<{ id: string; status: string; source: string }>();
+  // Without this row we can't tell new from known, and the source would be lost.
+  if (readErr) {
+    console.error("[intheGno] subscribe read failed:", readErr);
+    return { ok: false, error: "Something went wrong. Try again." };
+  }
 
   const alreadySubscribed = existing?.status === "subscribed";
 
@@ -63,6 +81,7 @@ export async function subscribe(
       .from("itg_subscribers")
       .update({
         status: "subscribed",
+        source: withSource(existing.source, source),
         ...(contactId ? { resend_contact_id: contactId } : {}),
       })
       .eq("id", existing.id);

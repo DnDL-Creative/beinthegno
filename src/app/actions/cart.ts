@@ -30,7 +30,12 @@ export async function addToCartAction(
     return { ok: false, error: "Something went wrong. Try again." };
   }
   try {
-    await addItem(handle, options, quantity);
+    if (!(await addItem(handle, options, quantity))) {
+      return {
+        ok: false,
+        error: "Your cart is full, so check out or remove something first.",
+      };
+    }
     revalidatePath("/cart");
     return { ok: true };
   } catch (e) {

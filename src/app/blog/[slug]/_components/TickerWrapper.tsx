@@ -15,6 +15,7 @@ export default function TickerWrapper({ children, speed = 0.5, reverse = false, 
   const rafRef = useRef<number>(0);
   const playingRef = useRef(isPlaying);
   const hoveredRef = useRef(false);
+  const posRef = useRef(0);
 
   useEffect(() => {
     playingRef.current = isPlaying;
@@ -44,19 +45,16 @@ export default function TickerWrapper({ children, speed = 0.5, reverse = false, 
         // Half the total scrollWidth = width of one content set
         const halfWidth = el.scrollWidth / 2;
 
-        if (reverse) {
-          el.scrollLeft -= speed;
-          // When we've scrolled past the beginning of the duplicate, jump forward
-          if (el.scrollLeft <= 0) {
-            el.scrollLeft += halfWidth;
-          }
-        } else {
-          el.scrollLeft += speed;
-          // When we've scrolled past the first copy, jump back
-          if (el.scrollLeft >= halfWidth) {
-            el.scrollLeft -= halfWidth;
-          }
-        }
+        // Safari only keeps whole pixels, so on an iPhone a step under 1px
+        // never added up and the row sat still. Count the fraction here, and
+        // pick up from the row's own position after somebody drags it.
+        if (Math.abs(el.scrollLeft - posRef.current) > 2) posRef.current = el.scrollLeft;
+        posRef.current += reverse ? -speed : speed;
+
+        // Past the end of one copy, jump to the same spot in the other
+        if (reverse && posRef.current <= 0) posRef.current += halfWidth;
+        if (!reverse && posRef.current >= halfWidth) posRef.current -= halfWidth;
+        el.scrollLeft = posRef.current;
       }
       rafRef.current = requestAnimationFrame(tick);
     };

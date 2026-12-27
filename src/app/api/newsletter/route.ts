@@ -48,8 +48,7 @@ export async function POST(request: Request) {
     return NextResponse.json(result, { status: 400 });
   }
 
-  return NextResponse.json({
-    ok: true,
-    message: result.alreadySubscribed ? "You're already on the list." : "You're in. Stay grounded.",
-  });
+  // One answer for everybody. Saying "already on the list" would tell a
+  // stranger who has signed up here.
+  return NextResponse.json({ ok: true, message: "You're in. Stay grounded." });
 }

@@ -4,7 +4,7 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 .main {
-  min-height: 70dvh;
+  min-height: 70vh;
   display: flex;
   align-items: center;
   justify-content: center;

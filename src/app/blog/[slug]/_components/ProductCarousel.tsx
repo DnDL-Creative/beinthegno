@@ -3,68 +3,26 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { TitlePlate } from "@/components/shop/TitlePlate";
 import { PipeFrame } from "@/components/ui/PipeFrame/PipeFrame";
+import type { CatalogProduct, ProductImage } from "@/types/catalog";
+import { formatPrice } from "@/utils/formatPrice";
 import TickerWrapper from "./TickerWrapper";
 import styles from "./ProductCarousel.module.css";
 
-const products = [
-  {
-    handle: "proud-unregistered-voter",
-    title: "Proud Unregistered Voter",
-    image:
-      "https://media.beinthegno.com/apparel/shirt-proud.png",
-    price: "29.00",
-    category: "apparel",
-    href: "/apparel",
-    badge: "Coming Soon",
-    addedDate: "2026-04-01",
-    sales: 0,
-  },
-  {
-    handle: "literal-tinfoil-hat",
-    title: "(Almost) Literal Tinfoil Hat",
-    image: null,
-    price: "24.00",
-    category: "apparel",
-    href: "/apparel",
-    badge: "Coming Soon",
-    addedDate: "2026-04-13",
-    sales: 0,
-  },
-  {
-    handle: "copper-tensor-ring",
-    title: "Copper Tensor Ring",
-    image: null,
-    price: null,
-    category: "copper",
-    href: "/copper",
-    badge: "Coming Soon",
-    addedDate: "2026-04-10",
-    sales: 0,
-  },
-  {
-    handle: "emf-protection-pendant",
-    title: "EMF Protection Pendant",
-    image: null,
-    price: null,
-    category: "anti-emf",
-    href: "/anti-emf",
-    badge: "Coming Soon",
-    addedDate: "2026-04-08",
-    sales: 0,
-  },
-  {
-    handle: "orgone-pyramid",
-    title: "Orgone Pyramid",
-    image: null,
-    price: null,
-    category: "orgone",
-    href: "/orgone",
-    badge: "Coming Soon",
-    addedDate: "2026-04-05",
-    sales: 0,
-  },
-];
+/** Only what a card shows, so a post doesn't carry the whole shop with it. */
+export type ShelfProduct = Pick<
+  CatalogProduct,
+  | "handle"
+  | "title"
+  | "productType"
+  | "price"
+  | "currency"
+  | "badge"
+  | "createdAt"
+  | "collectionSlug"
+  | "collectionNavLabel"
+> & { image: ProductImage | null };
 
 const CATEGORY_COLORS: Record<string, string> = {
   apparel: "var(--pipe-color)",
@@ -73,28 +31,21 @@ const CATEGORY_COLORS: Record<string, string> = {
   orgone: "#6b705c",
 };
 
-type SortOption = "newest" | "oldest" | "best-sellers";
+type SortOption = "newest" | "oldest";
 
 const SORT_OPTIONS: { label: string; value: SortOption }[] = [
   { label: "↑ Newest", value: "newest" },
   { label: "↓ Oldest", value: "oldest" },
-  { label: "★ Best Sellers", value: "best-sellers" },
 ];
 
-export default function ProductCarousel() {
+/** The real shop, at the end of a post. Everything on a card comes from the catalog. */
+export default function ProductCarousel({ products }: { products: ShelfProduct[] }) {
   const [sortOption, setSortOption] = useState<SortOption>("newest");
   const [isPlaying, setIsPlaying] = useState(true);
 
   const sorted = [...products].sort((a, b) => {
-    switch (sortOption) {
-      case "oldest":
-        return new Date(a.addedDate).getTime() - new Date(b.addedDate).getTime();
-      case "best-sellers":
-        return b.sales - a.sales;
-      case "newest":
-      default:
-        return new Date(b.addedDate).getTime() - new Date(a.addedDate).getTime();
-    }
+    const age = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+    return sortOption === "oldest" ? age : -age;
   });
 
   if (sorted.length === 0) return null;
@@ -126,33 +77,42 @@ export default function ProductCarousel() {
 
       <TickerWrapper speed={0.4} isPlaying={isPlaying}>
         {sorted.map((product) => (
-          <Link key={product.handle} href={product.href} className={styles.cardLink}>
+          <Link
+            key={product.handle}
+            href={`/${product.collectionSlug}/${product.handle}`}
+            className={styles.cardLink}
+          >
             <PipeFrame bg="hsl(38, 28%, 88%)">
               <article className={styles.card}>
                 {product.image ? (
                   <div className={styles.imageWrap}>
                     <Image
-                      src={product.image}
-                      alt={product.title}
+                      src={product.image.url}
+                      alt={product.image.alt || product.title}
                       width={240}
                       height={240}
                       className={styles.image}
                     />
                   </div>
                 ) : (
-                  <div className={styles.placeholder}>
-                    <span className={styles.placeholderText}>coming soon</span>
+                  <div className={styles.imageWrap}>
+                    <TitlePlate product={product} />
                   </div>
                 )}
                 <div className={styles.details}>
                   <span
                     className={styles.categoryTag}
-                    style={{ borderColor: CATEGORY_COLORS[product.category] || "var(--pipe-color)", color: CATEGORY_COLORS[product.category] || "var(--pipe-color)" }}
+                    style={{
+                      borderColor: CATEGORY_COLORS[product.collectionSlug ?? ""] || "var(--pipe-color)",
+                      color: CATEGORY_COLORS[product.collectionSlug ?? ""] || "var(--pipe-color)",
+                    }}
                   >
-                    {product.category}
+                    {product.collectionNavLabel}
                   </span>
                   <h3 className={styles.productTitle}>{product.title}</h3>
-                  {product.price && <span className={styles.price}>${product.price}</span>}
+                  <span className={styles.price}>
+                    {formatPrice({ amount: String(product.price), currencyCode: product.currency })}
+                  </span>
                   {product.badge && <span className={styles.badge}>{product.badge}</span>}
                 </div>
               </article>
