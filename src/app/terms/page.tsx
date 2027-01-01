@@ -34,7 +34,7 @@ export default function TermsPage() {
             on-screen, the moment payment clears. The same links also land on
             your download page. Those links stay valid for{" "}
             <strong>30 days</strong> — download your files within that window and
-            they&apos;re yours to keep, forever, on your own devices.
+            they&apos;re yours to keep forever on your own devices.
           </p>
           <p>
             Because digital goods are delivered immediately and can&apos;t be

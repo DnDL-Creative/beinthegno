@@ -98,7 +98,7 @@ export default async function AdminProductsPage({
           <h1 className={styles.title}>
             inthe<span className={styles.accent}>Gno</span> products
           </h1>
-          <p className={styles.subtitle}>everything you sell, anywhere</p>
+          <p className={styles.subtitle}>everything you sell anywhere</p>
         </div>
         <Link href="/admin/products/new" className={styles.newButton}>
           + new product

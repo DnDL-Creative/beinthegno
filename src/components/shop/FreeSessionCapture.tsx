@@ -61,7 +61,7 @@ export function FreeSessionCapture({ handle }: { handle: string }) {
         </p>
         <p className={styles.blurb}>
           {SESSION_READY
-            ? "One guided session, free. No charge, no pitch."
+            ? "One free guided session with no pitch."
             : "One guided session, free, as soon as it's recorded. No charge, no pitch."}
         </p>
 

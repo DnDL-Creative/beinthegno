@@ -155,7 +155,7 @@ export default async function AdminDashboardPage() {
         <h1 className={styles.title}>
           inthe<span className={styles.accent}>Gno</span> dashboard
         </h1>
-        <p className={styles.subtitle}>the whole operation, one screen</p>
+        <p className={styles.subtitle}>the whole operation on one screen</p>
       </header>
 
       {/* ── COUNTS ─────────────────────────────────────────────── */}

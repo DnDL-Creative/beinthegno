@@ -76,8 +76,8 @@ export default function PrivacyPage() {
               newsletter signups live.
             </li>
             <li>
-              <strong>Stripe</strong> — checkout and payments for everything we
-              sell, digital and physical.
+              <strong>Stripe</strong> — checkout and payments for every digital
+              and physical product we sell.
             </li>
             <li>
               <strong>Printify</strong> — printing and fulfillment of apparel,
